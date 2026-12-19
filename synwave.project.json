@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "ecosystem": "SYNWAVE",
+  "name": "SYNWAVE-SDK",
+  "version": "0.0.1",
+  "role": "Client libraries of the public API",
+  "stack": "Python 3.11+, TypeScript",
+  "technologies": [
+    "Python",
+    "TypeScript",
+    "HTTP API"
+  ],
+  "deployment_target": "Third-party programs",
+  "maturity": "scaffolding",
+  "evidence": "none",
+  "hardware_bound": false,
+  "family": "Clients",
+  "parent": "SYNWAVE-CORE",
+  "native_version": "0.0.1",
+  "build": "python -m unittest discover -s tests && npm --prefix typescript test",
+  "notes": "Repository skeleton. Python and TypeScript clients of the health and information endpoints; tests. Nothing has run on SYNWAVE hardware."
+}

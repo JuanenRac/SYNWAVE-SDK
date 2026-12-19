@@ -1,0 +1,8 @@
+# =============================================================================
+# SYNWAVE - python/src/synwave_sdk
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+"""Python client of SYNWAVE-SERVER."""
+
+__version__ = "0.0.1"
