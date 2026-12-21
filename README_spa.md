@@ -62,7 +62,7 @@ Solo usan lo que publica SYNWAVE-SERVER, con los contratos de SYNWAVE-CORE. Prim
 
 ## 🔧 Qué hay hoy
 
-Un cliente Python y otro TypeScript para las rutas de salud e información, con pruebas.
+Un cliente Python y otro TypeScript con token: salud, información, quién eres, lecturas, alarmas y eventos, y las órdenes de silenciar la RF, reconocer una alarma y borrar un fallo. Los rechazos del servidor llegan como errores con su código. Ninguna llamada arma ni transmite. Con pruebas.
 
 ## 📊 Estado del proyecto
 

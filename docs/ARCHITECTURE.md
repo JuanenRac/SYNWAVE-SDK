@@ -8,6 +8,6 @@ Flow: Your program (Python or TypeScript) -> SYNWAVE-SDK (client) -> SYNWAVE-SER
 
 ## Today
 
-A Python client and a TypeScript client for the health and information endpoints, with tests.
+A Python client and a TypeScript client with a token: health, information, who you are, readings, alarms and events, and the orders to mute the RF output, acknowledge an alarm and clear a fault. Server refusals arrive as errors with their code. No call arms or transmits. Tests included.
 
 ![Architecture](../images/architecture.svg)

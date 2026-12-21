@@ -62,7 +62,7 @@ Só usam o que o SYNWAVE-SERVER publica, com os contratos do SYNWAVE-CORE. Prime
 
 ## 🔧 O que existe hoje
 
-Um cliente Python e um TypeScript para as rotas de saúde e informação, com testes.
+Um cliente Python e um TypeScript com token: saúde, informação, quem és, leituras, alarmes e eventos, e as ordens para silenciar a RF, reconhecer um alarme e apagar uma falha. As recusas do servidor chegam como erros com o seu código. Nenhuma chamada arma ou transmite. Com testes.
 
 ## 📊 Estado do projeto
 
