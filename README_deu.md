@@ -62,7 +62,7 @@ Sie nutzen nur, was SYNWAVE-SERVER veröffentlicht, mit den Verträgen aus SYNWA
 
 ## 🔧 Was heute vorhanden ist
 
-Ein Python- und ein TypeScript-Client für die Endpunkte Zustand und Information, mit Tests.
+Ein Python- und ein TypeScript-Client mit Token: Zustand, Information, wer man ist, Messwerte, Alarme und Ereignisse sowie die Befehle zum Stummschalten der HF, zum Quittieren eines Alarms und zum Löschen einer Störung. Ablehnungen des Servers kommen als Fehler mit ihrem Code an. Kein Aufruf scharfschaltet oder sendet. Mit Tests.
 
 ## 📊 Projektstatus
 
