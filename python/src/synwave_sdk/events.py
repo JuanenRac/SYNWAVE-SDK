@@ -58,9 +58,11 @@ def follow(client, *, backoff: tuple[float, float] = (0.5, 30.0), max_failures: 
                 message = _parse(socket.receive_text())
                 kind = message.get("type")
                 if kind == "snapshot":
+                    data = message.get("data")
+                    if not isinstance(data, dict):
+                        continue  # a state that is not an object cannot be followed; wait for a real one
                     failures = 0
                     delay = backoff[0]
-                    data = message.get("data") or {}
                     snapshot_boot = data.get("boot_id")
                     reason = None
                     replay: list[dict] = []

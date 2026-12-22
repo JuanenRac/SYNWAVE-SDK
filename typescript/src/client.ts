@@ -207,10 +207,11 @@ export class SynwaveClient {
       } catch {
         error = undefined;
       }
-      if (error === undefined || typeof error.code !== "string") {
+      if (typeof error !== "object" || error === null || typeof error.code !== "string") {
         throw new ApiError(response.status, "UNKNOWN");
       }
-      throw new ApiError(response.status, error.code, String(error.message ?? ""), error.retryable === true, error.details);
+      const details = typeof error.details === "object" && error.details !== null && !Array.isArray(error.details) ? error.details : {};
+      throw new ApiError(response.status, error.code, String(error.message ?? ""), error.retryable === true, details);
     }
     return response.json();
   }

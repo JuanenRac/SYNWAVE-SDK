@@ -128,13 +128,15 @@ export class MqttFollower {
     }
     if (!isObject(answer) || answer.snapshot_required === true) return lost;
     const out: MqttItem[] = [];
+    let hole = false;
     for (const missed of Array.isArray(answer.events) ? (answer.events as SynwaveEvent[]) : []) {
       if (isObject(missed) && Number.isInteger(missed.sequence) && this.sequence < missed.sequence && missed.sequence < upto) {
+        hole = hole || missed.sequence !== this.sequence + 1;
         this.sequence = missed.sequence;
         out.push({ kind: "event", event: missed, replayed: true });
       }
     }
-    if (this.sequence + 1 !== upto) out.push(...lost);
+    if (hole || this.sequence + 1 !== upto) out.push(...lost);
     return out;
   }
 }

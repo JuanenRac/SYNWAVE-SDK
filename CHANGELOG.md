@@ -18,6 +18,12 @@ All notable changes to this project are documented here.
 - A reader of the MQTT topics of the server in Python (`synwave_sdk.mqtt`) and TypeScript (`mqtt.ts`), written against the AsyncAPI contract of the server. The SDK has no MQTT library and opens no connection: `subscribe_all` / `subscribeAll` subscribes with the function of the client you use, with the quality of service of the contract, and `MqttFollower.feed` turns each message into a status, an event, the alarms or the readings. Events come once and in order; a jump in the sequence is filled from the events route when a fetch function is given, otherwise (or when the server cannot give them all) a `gap` item says to read the state again, and so does another `boot_id`. A message that does not match the contract, a retained reading or a status that does not say `inhibited` becomes an `invalid` item and is never raised. Nothing is published from the SDK.
 - Tests of it with hand-fed messages and no broker, and a check of the topics, quality of service and retention against the contract of the server when its repository is next to this one (skipped otherwise).
 
+### Fixed
+
+- A refusal whose `details` is not an object (a text, a list, a number or `null`) no longer breaks `ApiError.blockers`: the details are then empty (Python raised `AttributeError`, TypeScript `TypeError` on `null`). An error body that is `null` is now an `UNKNOWN` refusal in TypeScript instead of a `TypeError`.
+- The Python event follower skips a snapshot whose state is not an object instead of failing on it.
+- The MQTT reader reports a gap when the events fetched after a jump skip a number in the middle, and the Python one no longer takes a boolean as a sequence number.
+
 ### Security
 
 - The `wss` connection of the Python event client now refuses TLS older than 1.2 (the context sets `minimum_version` to TLS 1.2 on top of the default certificate and host name checks). The TypeScript client uses the platform WebSocket and sets no TLS context of its own. A test checks the minimum version without a network.
