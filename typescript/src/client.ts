@@ -271,6 +271,26 @@ export class SynwaveClient {
     await this.machine("POST", "/auth/two-factor/off", { password });
   }
 
+  /** Health, machine figures and `restart_available` of the server. Administrator only, as the three calls below. */
+  serverInfo(): Promise<unknown> {
+    return this.machine("GET", "/admin/system");
+  }
+
+  /** The last lines of the server (`entries`), oldest first. */
+  serverLogs(): Promise<unknown> {
+    return this.machine("GET", "/admin/system/logs");
+  }
+
+  /** A file without secrets to hand to whoever helps. */
+  diagnostics(): Promise<unknown> {
+    return this.machine("GET", "/admin/system/diagnostics");
+  }
+
+  /** End the server so that the service manager starts it again. Refused unless `confirm` is true and the server allows it. */
+  restartServer(confirm = false): Promise<unknown> {
+    return this.machine("POST", "/admin/system/restart", { confirm });
+  }
+
   /** The users (`users`) and whether the server can keep them (`available`). Administrator only, as the calls below. */
   users(): Promise<unknown> {
     return this.machine("GET", "/admin/users");
