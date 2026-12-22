@@ -29,8 +29,6 @@ METHODS = ("get", "post", "put", "patch", "delete")
 # Routes of the contract that the SDK does not cover yet. A new route in the contract that is in neither the
 # client nor this set fails the test, so the SDK cannot fall behind the contract unnoticed.
 NOT_COVERED = {
-    "getOperation": "no client method yet",
-    "listAuditEvents": "no client method yet (audit permission)",
     "setSimulatorFault": "simulator control, not part of the public client",
 }
 SKIP_MESSAGE = "the OpenAPI contract is not next to this repository (SYNWAVE-CORE or SYNWAVE-SERVER); contract test skipped"
@@ -115,6 +113,8 @@ def calls(sdk):
         ("getConfigs", lambda: sdk.configs()),
         ("listEvents", lambda: sdk.events()),
         ("listEvents", lambda: sdk.events("boot-1", 7)),
+        ("getOperation", lambda: sdk.operation("op-1")),
+        ("listAuditEvents", lambda: sdk.audit_events()),
         ("getConfigTransaction", lambda: sdk.config_transaction("txn-1")),
         ("createConfigTransaction", lambda: sdk.create_config_transaction({"rf.power": 1.0}, txn_id="txn-1")),
         ("stageConfigTransaction", lambda: sdk.stage_config_transaction("txn-1")),

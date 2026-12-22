@@ -111,6 +111,16 @@ export class SynwaveClient {
     return this.command("/maintenance/clear-fault", "fault.clear", alarmId, reason, { alarm_id: alarmId }, commandId);
   }
 
+  /** The recorded answer of a command: `operationId` comes from `data.command` of the answer to that command. */
+  operation(operationId: string): Promise<unknown> {
+    return this.data(`/operations/${encodeURIComponent(operationId)}`);
+  }
+
+  /** The audit trail of commands, oldest first (`entries`). The role of the token needs the audit permission. */
+  auditEvents(): Promise<unknown> {
+    return this.data("/audit/events");
+  }
+
   /** The transaction as the server holds it. */
   configTransaction(txnId: string): Promise<unknown> {
     return this.data(`/config-transactions/${encodeURIComponent(txnId)}`);

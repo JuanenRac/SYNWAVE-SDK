@@ -29,6 +29,8 @@ All notable changes to this project are documented here.
 
 - The same contract test for the TypeScript client (`typescript/tests/contract.test.ts`), with the same checks and the same list of routes not covered yet, and a reader of the contract written for it that needs no YAML library. It is skipped with a message when neither repository is next to this one.
 
+- Read-only client calls for the recorded answer of a command (`operation`, by operation id) and for the audit trail of commands (`audit_events` / `auditEvents`; the role of the token needs the audit permission), in Python and TypeScript, with tests and with both routes taken out of the list of routes not covered in the two contract tests. The control of the simulator stays out of the public client, and a test keeps it so.
+
 ### Security
 
 - The `wss` connection of the Python event client now refuses TLS older than 1.2 (the context sets `minimum_version` to TLS 1.2 on top of the default certificate and host name checks). The TypeScript client uses the platform WebSocket and sets no TLS context of its own. A test checks the minimum version without a network.

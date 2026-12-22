@@ -172,6 +172,26 @@ test("each step of a transaction has its route and action", async () => {
   });
 });
 
+test("an operation is read by its identifier", async () => {
+  await withServer(async (url, seen) => {
+    const client = new SynwaveClient(url, "good");
+    assert.deepEqual(await client.operation("op/1 a"), { path: "/api/v1/operations/op%2F1%20a" });
+    assert.deepEqual(new Set(seen.map((item) => item.method)), new Set(["GET"]));
+  });
+});
+
+test("the audit trail is read with the token", async () => {
+  await withServer(async (url) => {
+    assert.deepEqual(await new SynwaveClient(url, "good").auditEvents(), { path: "/api/v1/audit/events" });
+    await assert.rejects(new SynwaveClient(url).auditEvents(), (error: unknown) => error instanceof ApiError && error.code === "UNAUTHENTICATED");
+  });
+});
+
+test("the simulator is not part of the public client", () => {
+  const names = Object.getOwnPropertyNames(SynwaveClient.prototype).map((name) => name.toLowerCase());
+  assert.deepEqual(names.filter((name) => name.includes("simulat") || (name.includes("fault") && name !== "clearfault")), []);
+});
+
 test("an open interlock is a 423 with its blockers", async () => {
   await withServer(async (url) => {
     const client = new SynwaveClient(url, "good");

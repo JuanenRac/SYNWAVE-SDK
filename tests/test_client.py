@@ -177,6 +177,22 @@ class ClientTest(unittest.TestCase):
         client = SynwaveClient(self.url, token="good")
         self.assertEqual(client.config_transaction("t/1"), {"path": "/api/v1/config-transactions/t%2F1"})
 
+    def test_an_operation_is_read_by_its_identifier(self):
+        client = SynwaveClient(self.url, token="good")
+        self.assertEqual(client.operation("op/1 a"), {"path": "/api/v1/operations/op%2F1%20a"})
+        self.assertEqual({r["method"] for r in REQUESTS}, {"GET"})
+
+    def test_the_audit_trail_is_read_with_the_token(self):
+        client = SynwaveClient(self.url, token="good")
+        self.assertEqual(client.audit_events(), {"path": "/api/v1/audit/events"})
+        with self.assertRaises(ApiError) as caught:
+            SynwaveClient(self.url).audit_events()
+        self.assertEqual(caught.exception.code, "UNAUTHENTICATED")
+
+    def test_the_simulator_is_not_part_of_the_public_client(self):
+        names = {name.lower() for name in dir(SynwaveClient)}
+        self.assertFalse({name for name in names if "simulat" in name or "fault" in name and name != "clear_fault"})
+
     def test_an_open_interlock_is_a_423_with_its_blockers(self):
         client = SynwaveClient(self.url, token="good")
         with self.assertRaises(ApiError) as caught:
