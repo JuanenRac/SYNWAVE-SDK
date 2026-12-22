@@ -60,16 +60,22 @@ class Channel {
 
   static async open(url: string, idleMs: number, signal: AbortSignal | undefined): Promise<Channel> {
     const channel = new Channel(url, idleMs);
+    let giveUp: ReturnType<typeof setTimeout> | undefined;
     await new Promise<void>((resolve, reject) => {
       const abort = () => reject(new Closed(undefined, "aborted"));
+      // Whatever ends the attempt (an error, a close, silence or an abort) must end the wait: a refused connection reports differently by platform.
+      giveUp = setTimeout(() => reject(new Closed(undefined, "no answer")), idleMs);
       signal?.addEventListener("abort", abort, { once: true });
       channel.socket.onopen = () => {
+        clearTimeout(giveUp);
         signal?.removeEventListener("abort", abort);
         channel.arm();
         resolve();
       };
+      channel.socket.addEventListener("error", () => reject(new Closed(undefined)), { once: true });
       channel.socket.addEventListener("close", () => reject(new Closed(undefined)), { once: true });
     }).catch((error: unknown) => {
+      clearTimeout(giveUp);
       channel.close();
       throw error;
     });
