@@ -19,11 +19,14 @@ from synwave_sdk.client import SynwaveClient
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIBLINGS = os.path.join(HERE, "..", "..")
+# CI checks out the current main of both and names the folders; on a computer they are the sibling repositories.
+CORE = os.environ.get("SYNWAVE_CORE_DIR") or os.path.join(SIBLINGS, "SYNWAVE-CORE")
+SERVER = os.environ.get("SYNWAVE_SERVER_DIR") or os.path.join(SIBLINGS, "SYNWAVE-SERVER")
 OPENAPI_CANDIDATES = {
-    "SYNWAVE-CORE": os.path.join(SIBLINGS, "SYNWAVE-CORE", "openapi", "synwave-server.yaml"),
-    "SYNWAVE-SERVER": os.path.join(SIBLINGS, "SYNWAVE-SERVER", "schemas", "synwave-server.yaml"),
+    "SYNWAVE-CORE": os.path.join(CORE, "openapi", "synwave-server.yaml"),
+    "SYNWAVE-SERVER": os.path.join(SERVER, "schemas", "synwave-server.yaml"),
 }
-COMMAND_SCHEMA = os.path.join(SIBLINGS, "SYNWAVE-CORE", "schemas", "command.schema.json")
+COMMAND_SCHEMA = os.path.join(CORE, "schemas", "command.schema.json")
 
 METHODS = ("get", "post", "put", "patch", "delete")
 # Routes of the contract that the SDK does not cover yet. A new route in the contract that is in neither the
