@@ -223,8 +223,9 @@ class SynwaveClient:
         """A new secret (`secret`, `uri`) for an authenticator application; it counts after `confirm_two_factor()`."""
         return self._machine("POST", "/auth/two-factor/start", {"password": password})
 
-    def confirm_two_factor(self, code: str) -> None:
-        self._machine("POST", "/auth/two-factor/confirm", {"code": code})
+    def confirm_two_factor(self, code: str) -> dict:
+        """Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again."""
+        return self._machine("POST", "/auth/two-factor/confirm", {"code": code})
 
     def stop_two_factor(self, password: str) -> None:
         self._machine("POST", "/auth/two-factor/off", {"password": password})

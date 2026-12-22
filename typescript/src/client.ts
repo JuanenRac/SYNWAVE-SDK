@@ -257,8 +257,9 @@ export class SynwaveClient {
     return this.machine("POST", "/auth/two-factor/start", { password }) as Promise<{ secret: string; uri: string }>;
   }
 
-  async confirmTwoFactor(code: string): Promise<void> {
-    await this.machine("POST", "/auth/two-factor/confirm", { code });
+  /** Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again. */
+  confirmTwoFactor(code: string): Promise<{ recovery_codes?: string[] }> {
+    return this.machine("POST", "/auth/two-factor/confirm", { code }) as Promise<{ recovery_codes?: string[] }>;
   }
 
   async stopTwoFactor(password: string): Promise<void> {

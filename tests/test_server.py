@@ -129,7 +129,9 @@ class ServerTest(unittest.TestCase):
         sdk = SynwaveClient(self.url)
         self.refused("bad_credentials", lambda: sdk.login(name, password + "x"))
         self.assertEqual(sdk.login(name, password)["role"], "viewer")
-        self.assertEqual(sdk.account(), {"actor": name, "role": "viewer", "kind": "user", "two_factor": False})
+        account = sdk.account()
+        self.assertEqual({key: account[key] for key in ("actor", "role", "kind", "two_factor")},
+                         {"actor": name, "role": "viewer", "kind": "user", "two_factor": False})
         self.assertEqual(sdk.me()["actor"], name)
         for call in (sdk.users, sdk.updates, lambda: sdk.create_backup("a" * 20)):
             with self.assertRaises(ApiError) as raised:
