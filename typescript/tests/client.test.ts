@@ -37,6 +37,11 @@ async function withServer(run: (url: string, seen: Seen[]) => Promise<void>): Pr
       } else if (path === "/api/v1/broken") {
         response.statusCode = 500;
         response.end(JSON.stringify({ oops: true }));
+      } else if (path === "/api/v1/system") {
+        response.end(JSON.stringify({ data: { config_generation: 4, health: "ONLINE" } }));
+      } else if (request.method === "POST" && text.includes('"target":"locked"')) {
+        response.statusCode = 423;
+        response.end(JSON.stringify({ status: "error", error: { code: "INTERLOCK_OPEN", message: "A safety condition does not hold", retryable: true, details: { blockers: ["INTERLOCK_OK", "COOLING_OK"] } } }));
       } else if (path === "/api/v1/me") {
         response.end(JSON.stringify({ data: { actor: "maria", role: "operator", permissions: ["read", "inhibit"] } }));
       } else if (request.method === "POST") {
@@ -124,7 +129,64 @@ test("acknowledge and clear-fault match the routes", async () => {
   });
 });
 
+test("a transaction is created on the generation the server has", async () => {
+  await withServer(async (url, seen) => {
+    const client = new SynwaveClient(url, "good");
+    await client.createConfigTransaction({ alpha: 1, beta: "two" }, { txnId: "t-1", commandId: "c-1" });
+    const post = seen.filter((item) => item.method === "POST").at(-1);
+    assert.equal(post?.path, "/api/v1/config-transactions");
+    assert.deepEqual([post?.body?.action, post?.body?.target, post?.body?.command_id], ["config.create", "config", "c-1"]);
+    assert.deepEqual(post?.body?.parameters, { txn_id: "t-1", base_generation: 4, settings: { alpha: 1, beta: "two" } });
+    assert.ok(seen.some((item) => item.path === "/api/v1/system"));
+  });
+});
+
+test("a transaction given its generation and no identifier makes its own", async () => {
+  await withServer(async (url, seen) => {
+    const client = new SynwaveClient(url, "good");
+    await client.createConfigTransaction({ a: true }, { baseGeneration: 9 });
+    await client.createConfigTransaction({ a: true }, { baseGeneration: 9 });
+    const creates = seen.filter((item) => item.method === "POST").map((item) => item.body?.parameters as { txn_id: string; base_generation: number });
+    assert.deepEqual(creates.map((item) => item.base_generation), [9, 9]);
+    assert.notEqual(creates[0]?.txn_id, creates[1]?.txn_id);
+    assert.match(String(creates[0]?.txn_id), /^[A-Za-z0-9._-]{1,64}$/);
+    assert.ok(!seen.some((item) => item.path === "/api/v1/system"));
+  });
+});
+
+test("each step of a transaction has its route and action", async () => {
+  await withServer(async (url, seen) => {
+    const client = new SynwaveClient(url, "good");
+    await client.stageConfigTransaction("t/1");
+    await client.validateConfigTransaction("t/1");
+    await client.prepareConfigTransaction("t/1");
+    await client.commitConfigTransaction("t/1", "go");
+    await client.abortConfigTransaction("t/1");
+    await client.discardConfigTransaction("t/1");
+    const posts = seen.filter((item) => item.method === "POST");
+    assert.deepEqual(posts.map((item) => item.path), ["stage", "validate", "prepare", "commit", "abort", "abort"].map((step) => `/api/v1/config-transactions/t%2F1/${step}`));
+    assert.deepEqual(posts.map((item) => item.body?.action), ["config.stage", "config.validate", "config.prepare", "config.commit", "config.abort", "config.abort"]);
+    assert.deepEqual(new Set(posts.map((item) => item.body?.target)), new Set(["t/1"]));
+    assert.equal(posts[3]?.body?.reason, "go");
+    assert.deepEqual(await client.configTransaction("t/1"), { path: "/api/v1/config-transactions/t%2F1" });
+  });
+});
+
+test("an open interlock is a 423 with its blockers", async () => {
+  await withServer(async (url) => {
+    const client = new SynwaveClient(url, "good");
+    await assert.rejects(client.commitConfigTransaction("locked"), (error: unknown) => {
+      assert.ok(error instanceof ApiError);
+      assert.deepEqual([error.status, error.code, error.retryable], [423, "INTERLOCK_OPEN", true]);
+      assert.deepEqual(error.blockers, ["INTERLOCK_OK", "COOLING_OK"]);
+      return true;
+    });
+    assert.deepEqual(new ApiError(409, "INVALID_STATE").blockers, []);
+  });
+});
+
 test("there is no call that arms or transmits", () => {
   const names = Object.getOwnPropertyNames(SynwaveClient.prototype).filter((name) => name !== "constructor");
-  assert.deepEqual(names.filter((name) => /^(arm|start|transmit[A-Z_]|commit)/.test(name)), []);
+  // Committing a configuration changes parameters only; nothing else may start with these words.
+  assert.deepEqual(names.filter((name) => /^(arm|start|transmit[A-Z_]|commit)/.test(name) && name !== "commitConfigTransaction"), []);
 });

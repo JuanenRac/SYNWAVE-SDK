@@ -3,7 +3,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""Client of the public API: health, information, readings and the few orders a client may give.
+"""Client of the public API: health, information, readings, configuration transactions and the few orders a client may give.
 
 There is no call that arms or starts a transmission: the API has no such route.
 """
@@ -28,6 +28,12 @@ class ApiError(Exception):
         self.retryable = retryable
         self.details = details or {}
 
+    @property
+    def blockers(self) -> list[str]:
+        """The safety conditions that do not hold, when the server answered INTERLOCK_OPEN (423); empty otherwise."""
+        found = self.details.get("blockers")
+        return [str(item) for item in found] if isinstance(found, list) else []
+
 
 class SynwaveClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8470", timeout: float = 5.0, token: str | None = None):
@@ -37,6 +43,12 @@ class SynwaveClient:
         self.timeout = timeout
         self._token = token
         self._actor: str | None = None
+
+    def follow_events(self, **options):
+        """Follow the events and the readings over the WebSocket, and reconnect without losing events; see `events.follow`."""
+        from .events import follow
+
+        return follow(self, **options)
 
     def _request(self, method: str, path: str, body: dict | None = None) -> dict:
         headers = {"Accept": "application/json"}
@@ -95,6 +107,48 @@ class SynwaveClient:
         if sequence is not None:
             query["sequence"] = str(sequence)
         return self._data("/events" + ("?" + urlencode(query) if query else ""))
+
+    def config_transaction(self, txn_id: str) -> dict:
+        """The transaction as the server holds it."""
+        return self._data(f"/config-transactions/{quote(txn_id, safe='')}")
+
+    def create_config_transaction(self, settings: dict, txn_id: str | None = None, base_generation: int | None = None,
+                                  reason: str | None = None, command_id: str | None = None) -> dict:
+        """Open a transaction that sets `settings`, a flat dictionary of numbers, texts and booleans.
+
+        It builds on `base_generation`, by default the one the server has now; if another transaction completes first, a later
+        step is refused with STALE_REVISION. The identifier of the transaction is in `["resource"]["txn_id"]` of the answer.
+        Completing it changes parameters only: nothing arms or transmits.
+        """
+        if base_generation is None:
+            base_generation = self.system()["config_generation"]
+        txn_id = txn_id or "txn-" + uuid.uuid4().hex[:16]
+        return self._command("/config-transactions", "config.create", "config", reason,
+                             {"txn_id": txn_id, "base_generation": base_generation, "settings": settings}, command_id)
+
+    def _step(self, txn_id: str, step: str, reason: str | None, command_id: str | None) -> dict:
+        return self._command(f"/config-transactions/{quote(txn_id, safe='')}/{step}", f"config.{step}", txn_id, reason, None, command_id)
+
+    def stage_config_transaction(self, txn_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        return self._step(txn_id, "stage", reason, command_id)
+
+    def validate_config_transaction(self, txn_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        """A failed validation is INCOMPATIBLE_HARDWARE (422); `details["report"]` says why."""
+        return self._step(txn_id, "validate", reason, command_id)
+
+    def prepare_config_transaction(self, txn_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        return self._step(txn_id, "prepare", reason, command_id)
+
+    def commit_config_transaction(self, txn_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Apply a prepared transaction. When a safety condition does not hold the server answers INTERLOCK_OPEN (423):
+        the `ApiError` lists them in `blockers` and nothing is applied."""
+        return self._step(txn_id, "commit", reason, command_id)
+
+    def abort_config_transaction(self, txn_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Discard a transaction that is not complete."""
+        return self._step(txn_id, "abort", reason, command_id)
+
+    discard_config_transaction = abort_config_transaction
 
     def _command(self, path: str, action: str, target: str, reason: str | None = None,
                  parameters: dict | None = None, command_id: str | None = None) -> dict:

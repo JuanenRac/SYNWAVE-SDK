@@ -4,6 +4,7 @@
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
 // There is no call that arms or starts a transmission: the API has no such route.
+import { followEvents, type FollowItem, type FollowOptions } from "./events.ts";
 
 export class ApiError extends Error {
   constructor(
@@ -15,6 +16,12 @@ export class ApiError extends Error {
   ) {
     super(message === "" ? `${status} ${code}` : `${status} ${code}: ${message}`);
     this.name = "ApiError";
+  }
+
+  /** The safety conditions that do not hold, when the server answered INTERLOCK_OPEN (423); empty otherwise. */
+  get blockers(): string[] {
+    const found = this.details.blockers;
+    return Array.isArray(found) ? found.map(String) : [];
   }
 }
 
@@ -28,6 +35,20 @@ export class SynwaveClient {
       throw new Error("the server address must be http or https");
     }
     this.base = baseUrl.replace(/\/+$/, "");
+  }
+
+  /** Where and how the event stream connects: the address of the WebSocket and the token. Used by `follow`. */
+  streamTarget(): { url: string; token: string | undefined } {
+    const url = new URL(this.base);
+    url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    url.pathname = "/ws";
+    url.search = "";
+    return { url: url.toString(), token: this.token };
+  }
+
+  /** Follow the events and the readings over the WebSocket, reconnecting without losing events; see `followEvents`. */
+  follow(options: FollowOptions = {}): AsyncGenerator<FollowItem> {
+    return followEvents(this, options);
   }
 
   health(): Promise<unknown> {
@@ -88,6 +109,60 @@ export class SynwaveClient {
   /** Clear a latched fault. The server checks that the role may. */
   clearFault(alarmId: string, reason?: string, commandId?: string): Promise<unknown> {
     return this.command("/maintenance/clear-fault", "fault.clear", alarmId, reason, { alarm_id: alarmId }, commandId);
+  }
+
+  /** The transaction as the server holds it. */
+  configTransaction(txnId: string): Promise<unknown> {
+    return this.data(`/config-transactions/${encodeURIComponent(txnId)}`);
+  }
+
+  /**
+   * Open a transaction that sets `settings`, a flat object of numbers, texts and booleans. It builds on `baseGeneration`, by default
+   * the one the server has now; if another transaction completes first, a later step is refused with STALE_REVISION. The identifier
+   * of the transaction is in `resource.txn_id` of the answer. Completing it changes parameters only: nothing arms or transmits.
+   */
+  async createConfigTransaction(
+    settings: Record<string, number | string | boolean>,
+    options: { txnId?: string; baseGeneration?: number; reason?: string; commandId?: string } = {},
+  ): Promise<unknown> {
+    const base = options.baseGeneration ?? ((await this.system()) as { config_generation: number }).config_generation;
+    const txnId = options.txnId ?? "txn-" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+    return this.command("/config-transactions", "config.create", "config", options.reason,
+      { txn_id: txnId, base_generation: base, settings }, options.commandId);
+  }
+
+  private step(txnId: string, step: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command(`/config-transactions/${encodeURIComponent(txnId)}/${step}`, `config.${step}`, txnId, reason, undefined, commandId);
+  }
+
+  stageConfigTransaction(txnId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.step(txnId, "stage", reason, commandId);
+  }
+
+  /** A failed validation is INCOMPATIBLE_HARDWARE (422); `details.report` says why. */
+  validateConfigTransaction(txnId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.step(txnId, "validate", reason, commandId);
+  }
+
+  prepareConfigTransaction(txnId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.step(txnId, "prepare", reason, commandId);
+  }
+
+  /**
+   * Apply a prepared transaction. When a safety condition does not hold the server answers INTERLOCK_OPEN (423): the `ApiError`
+   * lists them in `blockers` and nothing is applied.
+   */
+  commitConfigTransaction(txnId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.step(txnId, "commit", reason, commandId);
+  }
+
+  /** Discard a transaction that is not complete. */
+  abortConfigTransaction(txnId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.step(txnId, "abort", reason, commandId);
+  }
+
+  discardConfigTransaction(txnId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.abortConfigTransaction(txnId, reason, commandId);
   }
 
   private async data(path: string): Promise<unknown> {

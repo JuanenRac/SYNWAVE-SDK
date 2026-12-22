@@ -35,6 +35,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(401, {"status": "error", "error": {"code": "UNAUTHENTICATED", "message": "No token", "retryable": False}})
         elif self.path == "/api/v1/me":
             self._send(200, envelope({"actor": "maria", "role": "operator", "permissions": ["read", "inhibit"]}))
+        elif self.path == "/api/v1/system":
+            self._send(200, envelope({"config_generation": 4, "health": "ONLINE"}))
         elif self.path == "/api/v1/broken":
             self._send(500, {"oops": True})
         else:
@@ -43,6 +45,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self._record(body)
+        if body["target"] == "locked":
+            self._send(423, {"status": "error", "error": {"code": "INTERLOCK_OPEN", "message": "A safety condition does not hold", "retryable": True,
+                                                          "details": {"blockers": ["INTERLOCK_OK", "COOLING_OK"]}}})
+            return
         self._send(200, envelope({"command": {"command_id": body["command_id"], "outcome": "ACCEPTED"}}))
 
     def log_message(self, *arguments):
@@ -132,9 +138,58 @@ class ClientTest(unittest.TestCase):
         self.assertEqual((clear["body"]["action"], clear["body"]["target"], clear["body"]["parameters"]),
                          ("fault.clear", "a-2", {"alarm_id": "a-2"}))
 
+    def test_a_transaction_is_created_on_the_generation_the_server_has(self):
+        client = SynwaveClient(self.url, token="good")
+        client.create_config_transaction({"alpha": 1, "beta": "two"}, txn_id="t-1", command_id="c-1")
+        post = REQUESTS[-1]
+        self.assertEqual((post["method"], post["path"]), ("POST", "/api/v1/config-transactions"))
+        self.assertEqual((post["body"]["action"], post["body"]["target"], post["body"]["command_id"]), ("config.create", "config", "c-1"))
+        self.assertEqual(post["body"]["parameters"], {"txn_id": "t-1", "base_generation": 4, "settings": {"alpha": 1, "beta": "two"}})
+        self.assertIn("/api/v1/system", [r["path"] for r in REQUESTS])
+
+    def test_a_transaction_given_its_generation_and_no_identifier_makes_its_own(self):
+        client = SynwaveClient(self.url, token="good")
+        client.create_config_transaction({"a": True}, base_generation=9)
+        client.create_config_transaction({"a": True}, base_generation=9)
+        creates = [r["body"]["parameters"] for r in REQUESTS if r["method"] == "POST"]
+        self.assertEqual({c["base_generation"] for c in creates}, {9})
+        self.assertEqual(len({c["txn_id"] for c in creates}), 2)
+        self.assertRegex(creates[0]["txn_id"], r"^[A-Za-z0-9._-]{1,64}$")
+        self.assertNotIn("/api/v1/system", [r["path"] for r in REQUESTS])
+
+    def test_each_step_of_a_transaction_has_its_route_and_action(self):
+        client = SynwaveClient(self.url, token="good")
+        client.stage_config_transaction("t/1")
+        client.validate_config_transaction("t/1")
+        client.prepare_config_transaction("t/1")
+        client.commit_config_transaction("t/1", "go")
+        client.abort_config_transaction("t/1")
+        client.discard_config_transaction("t/1")
+        posts = [r for r in REQUESTS if r["method"] == "POST"]
+        self.assertEqual([r["path"].rsplit("/", 1)[1] for r in posts], ["stage", "validate", "prepare", "commit", "abort", "abort"])
+        self.assertEqual([r["body"]["action"] for r in posts],
+                         ["config.stage", "config.validate", "config.prepare", "config.commit", "config.abort", "config.abort"])
+        self.assertEqual({r["body"]["target"] for r in posts}, {"t/1"})
+        self.assertEqual({r["path"].rsplit("/", 1)[0] for r in posts}, {"/api/v1/config-transactions/t%2F1"})
+        self.assertEqual(posts[3]["body"]["reason"], "go")
+
+    def test_a_transaction_is_read_by_its_identifier(self):
+        client = SynwaveClient(self.url, token="good")
+        self.assertEqual(client.config_transaction("t/1"), {"path": "/api/v1/config-transactions/t%2F1"})
+
+    def test_an_open_interlock_is_a_423_with_its_blockers(self):
+        client = SynwaveClient(self.url, token="good")
+        with self.assertRaises(ApiError) as caught:
+            client.commit_config_transaction("locked")
+        error = caught.exception
+        self.assertEqual((error.status, error.code, error.retryable), (423, "INTERLOCK_OPEN", True))
+        self.assertEqual(error.blockers, ["INTERLOCK_OK", "COOLING_OK"])
+        self.assertEqual(ApiError(409, "INVALID_STATE").blockers, [])
+
     def test_there_is_no_call_that_arms_or_transmits(self):
         names = {name for name in dir(SynwaveClient) if not name.startswith("_")}
-        self.assertFalse({name for name in names if name.startswith(("arm", "start", "transmit_", "commit"))})
+        # Committing a configuration changes parameters only; nothing else may start with these words.
+        self.assertFalse({name for name in names if name.startswith(("arm", "start", "transmit_", "commit")) and name != "commit_config_transaction"})
 
 
 if __name__ == "__main__":
