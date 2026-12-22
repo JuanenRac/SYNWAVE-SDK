@@ -15,6 +15,10 @@ All notable changes to this project are documented here.
 - Tests of both against a fake server (transaction routes and bodies, the 423 answer, the stream with its token, reconnection with the same boot, a new boot, events lost, a jump in the sequence, a refused token, the wait between attempts, stopping), and an example `examples/follow_events.py`.
 - Tests against a local fake server for the token header, the events query, the command bodies and routes, the refusals and the single lookup of the actor (Python and TypeScript); example `examples/read_state.py`.
 
+### Security
+
+- The `wss` connection of the Python event client now refuses TLS older than 1.2 (the context sets `minimum_version` to TLS 1.2 on top of the default certificate and host name checks). The TypeScript client uses the platform WebSocket and sets no TLS context of its own. A test checks the minimum version without a network.
+
 ### Changed
 
 - README in eight languages: what the repository holds today now names the configuration transactions and the event follower that reconnects without losing events.
