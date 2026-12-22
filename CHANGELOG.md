@@ -25,6 +25,8 @@ All notable changes to this project are documented here.
 - The Python event follower skips a snapshot whose state is not an object instead of failing on it.
 - The MQTT reader reports a gap when the events fetched after a jump skip a number in the middle, and the Python one no longer takes a boolean as a sequence number.
 
+- A contract test of the Python client against the OpenAPI contract of the server API (`tests/test_contract.py`): with the transport replaced by a double, every client call must reach exactly one route and method of the contract, send only declared query names, and carry the action and target of its route; command bodies are checked against the command schema (required and allowed fields, non-empty texts, UTC time, at most 16 kB); a route added to the contract without a client call (or without a reason in the list of routes not covered yet) fails the test, and so does a call to a route that is not in the contract. It also checks that the copy of the contract in the server repository equals the one in the core repository. When neither repository is next to this one, every test is skipped with a message that says so.
+
 ### Security
 
 - The `wss` connection of the Python event client now refuses TLS older than 1.2 (the context sets `minimum_version` to TLS 1.2 on top of the default certificate and host name checks). The TypeScript client uses the platform WebSocket and sets no TLS context of its own. A test checks the minimum version without a network.
