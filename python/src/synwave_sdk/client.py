@@ -108,6 +108,14 @@ class SynwaveClient:
             query["sequence"] = str(sequence)
         return self._data("/events" + ("?" + urlencode(query) if query else ""))
 
+    def operation(self, operation_id: str) -> dict:
+        """The recorded answer of a command: `operation_id` comes from `data["command"]` of the answer to that command."""
+        return self._data(f"/operations/{quote(operation_id, safe='')}")
+
+    def audit_events(self) -> dict:
+        """The audit trail of commands, oldest first (`["entries"]`). The role of the token needs the audit permission."""
+        return self._data("/audit/events")
+
     def config_transaction(self, txn_id: str) -> dict:
         """The transaction as the server holds it."""
         return self._data(f"/config-transactions/{quote(txn_id, safe='')}")

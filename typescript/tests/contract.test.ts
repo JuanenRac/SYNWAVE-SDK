@@ -24,8 +24,6 @@ const METHODS = ["get", "post", "put", "patch", "delete"];
 // Routes of the contract that the SDK does not cover yet. A new route in the contract that is in neither the
 // client nor this object fails the test, so the SDK cannot fall behind the contract unnoticed.
 const NOT_COVERED: Record<string, string> = {
-  getOperation: "no client method yet",
-  listAuditEvents: "no client method yet (audit permission)",
   setSimulatorFault: "simulator control, not part of the public client",
 };
 const SKIP_MESSAGE = "the OpenAPI contract is not next to this repository (SYNWAVE-CORE or SYNWAVE-SERVER); contract test skipped";
@@ -118,6 +116,8 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["getConfigs", () => sdk.configs()],
     ["listEvents", () => sdk.events()],
     ["listEvents", () => sdk.events("boot-1", 7)],
+    ["getOperation", () => sdk.operation("op-1")],
+    ["listAuditEvents", () => sdk.auditEvents()],
     ["getConfigTransaction", () => sdk.configTransaction("txn-1")],
     ["createConfigTransaction", () => sdk.createConfigTransaction({ "rf.power": 1.0 }, { txnId: "txn-1" })],
     ["stageConfigTransaction", () => sdk.stageConfigTransaction("txn-1")],
