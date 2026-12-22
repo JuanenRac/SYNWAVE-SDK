@@ -18,6 +18,11 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 
+  /** Why an account, backup or update route refused (`code_required`, `bad_code`, `disabled` and so on); empty otherwise. */
+  get reason(): string {
+    return typeof this.details.reason === "string" ? this.details.reason : "";
+  }
+
   /** The safety conditions that do not hold, when the server answered INTERLOCK_OPEN (423); empty otherwise. */
   get blockers(): string[] {
     const found = this.details.blockers;
@@ -46,11 +51,31 @@ export function muteStatus(source: unknown): MuteStatus {
   return status === "REQUESTED" || status === "CONFIRMED" || status === "UNCONFIRMED" ? status : "UNKNOWN";
 }
 
+export type Role = "viewer" | "operator" | "engineer" | "service" | "administrator";
+export type Component = "server" | "studio";
+
+export interface Session {
+  token: string;
+  expires_at: string;
+  actor: string;
+  role: Role;
+}
+
+interface RequestOptions {
+  /** A body sent as it is, as application/octet-stream. */
+  raw?: Uint8Array<ArrayBuffer>;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
+
+/** The time allowed to the calls that move a whole package or derive a key. */
+const SLOW_MS = 120_000;
+
 export class SynwaveClient {
   private readonly base: string;
   private actor: string | undefined;
 
-  constructor(baseUrl = "http://127.0.0.1:8470", private readonly token?: string) {
+  constructor(baseUrl = "http://127.0.0.1:8470", private token?: string) {
     const url = new URL(baseUrl);
     if (url.protocol !== "http:" && url.protocol !== "https:") {
       throw new Error("the server address must be http or https");
@@ -196,6 +221,113 @@ export class SynwaveClient {
     return this.abortConfigTransaction(txnId, reason, commandId);
   }
 
+  // The routes below are about the machine and its users, not about the radio: they are not under /api/v1.
+  // None of them arms, unmutes or transmits.
+
+  /**
+   * Sign in with a password; the session token it answers is used by every later call of this client. With the second factor on,
+   * the server refuses with `reason` "code_required" until `code` is given. The session ends at `logout`, when it expires, when the
+   * server restarts or when the user is changed.
+   */
+  async login(user: string, password: string, code?: string): Promise<Session> {
+    const session = (await this.machine("POST", "/auth/login", { user, password, ...(code === undefined ? {} : { code }) })) as Session;
+    this.token = session.token;
+    this.actor = undefined;
+    return session;
+  }
+
+  /** End the session and forget its token. */
+  async logout(): Promise<void> {
+    await this.machine("POST", "/auth/logout", {});
+    this.token = undefined;
+    this.actor = undefined;
+  }
+
+  /** Who is signed in. */
+  account(): Promise<{ actor: string; role: Role; kind: "user" | "token"; two_factor: boolean }> {
+    return this.machine("GET", "/auth/account") as Promise<{ actor: string; role: Role; kind: "user" | "token"; two_factor: boolean }>;
+  }
+
+  async changePassword(current: string, password: string): Promise<void> {
+    await this.machine("POST", "/auth/password", { current, password });
+  }
+
+  /** A new secret for an authenticator application; it counts after `confirmTwoFactor`. */
+  setupTwoFactor(password: string): Promise<{ secret: string; uri: string }> {
+    return this.machine("POST", "/auth/two-factor/start", { password }) as Promise<{ secret: string; uri: string }>;
+  }
+
+  /** Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again. */
+  confirmTwoFactor(code: string): Promise<{ recovery_codes?: string[] }> {
+    return this.machine("POST", "/auth/two-factor/confirm", { code }) as Promise<{ recovery_codes?: string[] }>;
+  }
+
+  async stopTwoFactor(password: string): Promise<void> {
+    await this.machine("POST", "/auth/two-factor/off", { password });
+  }
+
+  /** The users (`users`) and whether the server can keep them (`available`). Administrator only, as the calls below. */
+  users(): Promise<unknown> {
+    return this.machine("GET", "/admin/users");
+  }
+
+  createUser(name: string, role: Role, password: string): Promise<unknown> {
+    return this.machine("POST", "/admin/users", { name, role, password });
+  }
+
+  changeUser(name: string, changes: { role?: Role; disabled?: boolean; password?: string; resetTwoFactor?: boolean }): Promise<unknown> {
+    const { resetTwoFactor, ...rest } = changes;
+    return this.machine("POST", `/admin/users/${encodeURIComponent(name)}`,
+      { ...rest, ...(resetTwoFactor === undefined ? {} : { reset_two_factor: resetTwoFactor }) });
+  }
+
+  /** The server refuses unless `confirm` is true. */
+  deleteUser(name: string, confirm = false): Promise<unknown> {
+    return this.machine("POST", `/admin/users/${encodeURIComponent(name)}/delete`, { confirm });
+  }
+
+  /** The encrypted backup of the state and the users, to keep as it is. */
+  createBackup(passphrase: string): Promise<unknown> {
+    return this.machine("POST", "/admin/backup", { passphrase }, { timeoutMs: SLOW_MS });
+  }
+
+  /**
+   * Put a backup in place. The server needs `confirm`, the mute confirmed and the transmitter disarmed, and ends every session,
+   * this one included. Restoring never unmutes.
+   */
+  restoreBackup(backup: unknown, passphrase: string, confirm = false): Promise<unknown> {
+    return this.machine("POST", "/admin/backup/restore", { passphrase, backup, confirm }, { timeoutMs: SLOW_MS });
+  }
+
+  /** Switches, installed versions, the package waiting for a decision and the last report. */
+  updates(): Promise<unknown> {
+    return this.machine("GET", "/admin/update");
+  }
+
+  /** Download and check the newest release of the component; installs nothing. */
+  checkGithubUpdate(component: Component): Promise<unknown> {
+    return this.machine("POST", "/admin/update/github", { component }, { timeoutMs: SLOW_MS });
+  }
+
+  /** Upload a package with its signature (the text of its `.sig` file); installs nothing. */
+  uploadUpdate(fileName: string, data: Uint8Array<ArrayBuffer>, signature: string): Promise<unknown> {
+    return this.machine("POST", "/admin/update/upload", undefined,
+      { raw: data, headers: { "X-Synwave-File": fileName, "X-Synwave-Signature": signature.trim() }, timeoutMs: SLOW_MS });
+  }
+
+  /** Install the plan that `updates` shows. The server refuses unless `confirm` is true. */
+  installUpdate(planId: string, confirm = false, downgrade = false): Promise<unknown> {
+    return this.machine("POST", "/admin/update/install", { plan_id: planId, confirm, downgrade }, { timeoutMs: SLOW_MS });
+  }
+
+  rollbackUpdate(component: Component, confirm = false): Promise<unknown> {
+    return this.machine("POST", "/admin/update/rollback", { component, confirm }, { timeoutMs: SLOW_MS });
+  }
+
+  private async machine(method: string, path: string, body?: unknown, options?: RequestOptions): Promise<unknown> {
+    return ((await this.request(method, "/api" + path, body, options)) as { data: unknown }).data;
+  }
+
   private async data(path: string): Promise<unknown> {
     return ((await this.request("GET", "/api/v1" + path)) as { data: unknown }).data;
   }
@@ -221,15 +353,16 @@ export class SynwaveClient {
     return ((await this.request("POST", "/api/v1" + path, body)) as { data: unknown }).data;
   }
 
-  private async request(method: string, path: string, body?: unknown): Promise<unknown> {
-    const headers: Record<string, string> = { Accept: "application/json" };
+  private async request(method: string, path: string, body?: unknown, options: RequestOptions = {}): Promise<unknown> {
+    const headers: Record<string, string> = { Accept: "application/json", ...options.headers };
     if (this.token !== undefined) headers.Authorization = "Bearer " + this.token;
+    if (options.raw !== undefined) headers["Content-Type"] = "application/octet-stream";
     if (body !== undefined) headers["Content-Type"] = "application/json";
     const response = await fetch(this.base + path, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(5000),
+      body: options.raw ?? (body === undefined ? undefined : JSON.stringify(body)),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 5000),
     });
     if (!response.ok) {
       let error: { code?: unknown; message?: unknown; retryable?: unknown; details?: Record<string, unknown> } | undefined;

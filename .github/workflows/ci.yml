@@ -69,3 +69,49 @@ jobs:
           npm --prefix typescript test
         env:
           PYTHONPATH: python/src
+
+  server:
+    name: Against the current SYNWAVE-SERVER
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out SYNWAVE-SERVER
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-SERVER
+          ref: main
+          path: synwave-server
+          persist-credentials: false
+      - name: Check out SYNWAVE-CORE
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JuanenRac/SYNWAVE-CORE
+          ref: main
+          path: synwave-core
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Build the server
+        working-directory: synwave-server
+        run: |
+          npm ci
+          npm run build
+      - name: Test against it
+        env:
+          SYNWAVE_SERVER_DIR: ${{ github.workspace }}/synwave-server
+          SYNWAVE_CORE_DIR: ${{ github.workspace }}/synwave-core
+          PYTHONPATH: python/src
+        run: |
+          npm --prefix typescript ci
+          python -m unittest discover -s tests -v
+          npm --prefix typescript test

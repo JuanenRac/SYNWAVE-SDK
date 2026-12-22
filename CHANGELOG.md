@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Python and TypeScript clients cover the routes of the server about the machine and its users: signing in and the own account, one-time codes, users, backup and restore, and updates by GitHub release or by package. `ApiError` has `reason`. Destructive calls need `confirm` set by the caller (`docs/ACCOUNTS.md`).
+- Tests of both clients against a real server, and a check that every account and update route has a client call. CI builds the current `main` of SYNWAVE-SERVER and SYNWAVE-CORE, so the contract tests run there instead of being skipped.
 - Screenshots in the README files (`docs/screenshots`), with `tools/screenshots.py` and the `Screenshots` workflow that take them again. The data shown is simulated.
 - `mute_status` (Python) and `muteStatus` (TypeScript) read the request to mute (`mute_request`) from a transmitter view, a system view, a snapshot or the answer of the mute order: `REQUESTED`, `CONFIRMED`, `UNCONFIRMED` or `UNKNOWN`. `UNKNOWN` covers a server that does not report it, and a confirmation is only kept while the RF condition of the same view says muted. The mute order also accepts the answer 202 of a server that reports it.
 

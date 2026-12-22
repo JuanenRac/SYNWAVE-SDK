@@ -14,11 +14,14 @@ import { test, type TestContext } from "node:test";
 import { SynwaveClient } from "../src/client.ts";
 
 const SIBLINGS = join(import.meta.dirname, "..", "..", "..");
+// CI checks out the current main of both and names the folders; on a computer they are the sibling repositories.
+const CORE = process.env.SYNWAVE_CORE_DIR || join(SIBLINGS, "SYNWAVE-CORE");
+const SERVER = process.env.SYNWAVE_SERVER_DIR || join(SIBLINGS, "SYNWAVE-SERVER");
 const OPENAPI_CANDIDATES: Record<string, string> = {
-  "SYNWAVE-CORE": join(SIBLINGS, "SYNWAVE-CORE", "openapi", "synwave-server.yaml"),
-  "SYNWAVE-SERVER": join(SIBLINGS, "SYNWAVE-SERVER", "schemas", "synwave-server.yaml"),
+  "SYNWAVE-CORE": join(CORE, "openapi", "synwave-server.yaml"),
+  "SYNWAVE-SERVER": join(SERVER, "schemas", "synwave-server.yaml"),
 };
-const COMMAND_SCHEMA = join(SIBLINGS, "SYNWAVE-CORE", "schemas", "command.schema.json");
+const COMMAND_SCHEMA = join(CORE, "schemas", "command.schema.json");
 
 const METHODS = ["get", "post", "put", "patch", "delete"];
 // Routes of the contract that the SDK does not cover yet. A new route in the contract that is in neither the

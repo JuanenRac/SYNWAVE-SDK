@@ -3,7 +3,8 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""Client of the public API: health, information, readings, configuration transactions and the few orders a client may give.
+"""Client of the public API: health, information, readings, configuration transactions and the few orders a client may give,
+and of the routes of the machine: signing in, the own account, users, backups and updates.
 
 There is no call that arms or starts a transmission: the API has no such route.
 """
@@ -27,6 +28,12 @@ class ApiError(Exception):
         self.message = message
         self.retryable = retryable
         self.details = details if isinstance(details, dict) else {}
+
+    @property
+    def reason(self) -> str:
+        """Why an account, backup or update route refused (`code_required`, `bad_code`, `disabled` and so on); empty otherwise."""
+        found = self.details.get("reason")
+        return found if isinstance(found, str) else ""
 
     @property
     def blockers(self) -> list[str]:
@@ -69,17 +76,21 @@ class SynwaveClient:
 
         return follow(self, **options)
 
-    def _request(self, method: str, path: str, body: dict | None = None) -> dict:
-        headers = {"Accept": "application/json"}
-        data = None
-        if self._token is not None:
-            headers["Authorization"] = "Bearer " + self._token
+    def _request(self, method: str, path: str, body: dict | None = None, *, raw: bytes | None = None,
+                 extra: dict | None = None, timeout: float | None = None) -> dict:
+        headers = {"Accept": "application/json", **(extra or {})}
+        data = raw
+        if raw is not None:
+            headers["Content-Type"] = "application/octet-stream"
         if body is not None:
             data = json.dumps(body).encode()
             headers["Content-Type"] = "application/json"
         request = Request(self.base_url + path, data=data, headers=headers, method=method)
+        if self._token is not None:
+            # Unredirected: a redirection must not carry the token to another address.
+            request.add_unredirected_header("Authorization", "Bearer " + self._token)
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            with urlopen(request, timeout=self.timeout if timeout is None else timeout) as response:
                 return json.load(response)
         except HTTPError as refusal:
             raise _api_error(refusal) from None
@@ -176,6 +187,101 @@ class SynwaveClient:
         return self._step(txn_id, "abort", reason, command_id)
 
     discard_config_transaction = abort_config_transaction
+
+    # The routes below are about the machine and its users, not about the radio: they are not under /api/v1.
+    # None of them arms, unmutes or transmits.
+
+    def _machine(self, method: str, path: str, body: dict | None = None, **options) -> dict:
+        return self._request(method, "/api" + path, body, **options)["data"]
+
+    def login(self, user: str, password: str, code: str | None = None) -> dict:
+        """Sign in with a password; the session token it answers is used by every later call of this client.
+
+        With the second factor on, the server refuses with `reason` = `code_required` until `code` is given.
+        The session ends at `logout()`, when it expires, when the server restarts or when the user is changed.
+        """
+        body = {"user": user, "password": password}
+        if code is not None:
+            body["code"] = code
+        data = self._machine("POST", "/auth/login", body)
+        self._token, self._actor = data["token"], None
+        return data
+
+    def logout(self) -> None:
+        """End the session and forget its token."""
+        self._machine("POST", "/auth/logout", {})
+        self._token, self._actor = None, None
+
+    def account(self) -> dict:
+        """Who is signed in: `actor`, `role`, `kind` (`user` or `token`) and `two_factor`."""
+        return self._machine("GET", "/auth/account")
+
+    def change_password(self, current: str, password: str) -> None:
+        self._machine("POST", "/auth/password", {"current": current, "password": password})
+
+    def setup_two_factor(self, password: str) -> dict:
+        """A new secret (`secret`, `uri`) for an authenticator application; it counts after `confirm_two_factor()`."""
+        return self._machine("POST", "/auth/two-factor/start", {"password": password})
+
+    def confirm_two_factor(self, code: str) -> dict:
+        """Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again."""
+        return self._machine("POST", "/auth/two-factor/confirm", {"code": code})
+
+    def stop_two_factor(self, password: str) -> None:
+        self._machine("POST", "/auth/two-factor/off", {"password": password})
+
+    def users(self) -> dict:
+        """The users (`users`) and whether the server can keep them (`available`). Administrator only, as the calls below."""
+        return self._machine("GET", "/admin/users")
+
+    def create_user(self, name: str, role: str, password: str) -> dict:
+        return self._machine("POST", "/admin/users", {"name": name, "role": role, "password": password})
+
+    def change_user(self, name: str, *, role: str | None = None, disabled: bool | None = None,
+                    password: str | None = None, reset_two_factor: bool | None = None) -> dict:
+        changes = {"role": role, "disabled": disabled, "password": password, "reset_two_factor": reset_two_factor}
+        body = {key: value for key, value in changes.items() if value is not None}
+        return self._machine("POST", f"/admin/users/{quote(name, safe='')}", body)
+
+    def delete_user(self, name: str, confirm: bool = False) -> dict:
+        """The server refuses unless `confirm` is True."""
+        return self._machine("POST", f"/admin/users/{quote(name, safe='')}/delete", {"confirm": confirm})
+
+    def create_backup(self, passphrase: str) -> dict:
+        """The encrypted backup of the state and the users, to keep as it is."""
+        return self._machine("POST", "/admin/backup", {"passphrase": passphrase}, timeout=self._slow())
+
+    def restore_backup(self, backup: dict, passphrase: str, confirm: bool = False) -> dict:
+        """Put a backup in place. The server needs `confirm`, the mute confirmed and the transmitter disarmed, and ends
+        every session, this one included. Restoring never unmutes."""
+        body = {"passphrase": passphrase, "backup": backup, "confirm": confirm}
+        return self._machine("POST", "/admin/backup/restore", body, timeout=self._slow())
+
+    def updates(self) -> dict:
+        """Switches, installed versions, the package waiting for a decision and the last report."""
+        return self._machine("GET", "/admin/update")
+
+    def check_github_update(self, component: str) -> dict:
+        """Download and check the newest release of `server` or `studio`; installs nothing."""
+        return self._machine("POST", "/admin/update/github", {"component": component}, timeout=self._slow())
+
+    def upload_update(self, file_name: str, package: bytes, signature: str) -> dict:
+        """Upload a package with its signature (the text of its `.sig` file); installs nothing."""
+        headers = {"X-Synwave-File": file_name, "X-Synwave-Signature": signature.strip()}
+        return self._machine("POST", "/admin/update/upload", raw=package, extra=headers, timeout=self._slow())
+
+    def install_update(self, plan_id: str, confirm: bool = False, downgrade: bool = False) -> dict:
+        """Install the plan that `updates()` shows. The server refuses unless `confirm` is True."""
+        body = {"plan_id": plan_id, "confirm": confirm, "downgrade": downgrade}
+        return self._machine("POST", "/admin/update/install", body, timeout=self._slow())
+
+    def rollback_update(self, component: str, confirm: bool = False) -> dict:
+        return self._machine("POST", "/admin/update/rollback", {"component": component, "confirm": confirm},
+                             timeout=self._slow())
+
+    def _slow(self) -> float:
+        """The time allowed to the calls that move a whole package or derive a key."""
+        return max(self.timeout, 120.0)
 
     def _command(self, path: str, action: str, target: str, reason: str | None = None,
                  parameters: dict | None = None, command_id: str | None = None) -> dict:

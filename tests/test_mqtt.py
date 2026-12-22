@@ -32,7 +32,8 @@ class TopicsTest(unittest.TestCase):
                                  ("synwave/server/telemetry", 0)])
 
     def test_matches_the_contract_of_the_server_when_it_is_next_to_it(self):
-        path = os.path.join(os.path.dirname(__file__), "..", "..", "SYNWAVE-SERVER", "schemas", "synwave-server-async.yaml")
+        server = os.environ.get("SYNWAVE_SERVER_DIR") or os.path.join(os.path.dirname(__file__), "..", "..", "SYNWAVE-SERVER")
+        path = os.path.join(server, "schemas", "synwave-server-async.yaml")
         if not os.path.exists(path):
             self.skipTest("the contract of the server is not next to this repository")
         with open(path, encoding="utf-8") as handle:

@@ -1,0 +1,23 @@
+# Accounts, backups and updates
+
+The clients cover the routes of SYNWAVE-SERVER that are about the machine and its users. They are under `/api`, not under `/api/v1`, and are not part of the radio contract. None of them arms, unmutes or transmits.
+
+| Python | TypeScript | Who may |
+|---|---|---|
+| `login`, `logout`, `account` | `login`, `logout`, `account` | anyone with an account |
+| `change_password` | `changePassword` | the signed in user |
+| `setup_two_factor`, `confirm_two_factor`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `stopTwoFactor` | the signed in user |
+| `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
+| `audit_events` | `auditEvents` | a role with the audit permission |
+| `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |
+| `updates`, `check_github_update`, `upload_update`, `install_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `rollbackUpdate` | administrator |
+
+`login` keeps the session token in memory and every later call uses it. A refusal is an `ApiError`; `reason` says why (`code_required`, `bad_code`, `confirmation_missing`, `disabled` and so on). Deleting a user, restoring, installing and going back need `confirm` set to true by the caller.
+
+The request to mute is read with `mute_status` / `muteStatus`; only `CONFIRMED` means silent.
+
+The server speaks plain HTTP: reach it over a network only behind a TLS proxy.
+
+## Tests against the server
+
+`tests/test_server.py` and `typescript/tests/server.test.ts` start a built SYNWAVE-SERVER named by `SYNWAVE_SERVER_DIR` and are skipped without it. CI builds the current `main` of the server and of SYNWAVE-CORE, so a new account or update route without a client call fails there.
