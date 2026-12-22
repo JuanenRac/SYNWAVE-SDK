@@ -11,6 +11,10 @@ All notable changes to this project are documented here.
 - Screenshots in the README files (`docs/screenshots`), with `tools/screenshots.py` and the `Screenshots` workflow that take them again. The data shown is simulated.
 - `mute_status` (Python) and `muteStatus` (TypeScript) read the request to mute (`mute_request`) from a transmitter view, a system view, a snapshot or the answer of the mute order: `REQUESTED`, `CONFIRMED`, `UNCONFIRMED` or `UNKNOWN`. `UNKNOWN` covers a server that does not report it, and a confirmation is only kept while the RF condition of the same view says muted. The mute order also accepts the answer 202 of a server that reports it.
 
+### Changed
+
+- README (eight languages) and architecture page brought up to date from the shared sources: both clients read the state of a request to mute RF.
+
 ## [0.0.2] - First release
 
 ### Added
