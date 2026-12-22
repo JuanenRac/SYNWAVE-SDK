@@ -77,9 +77,12 @@ function parseOpenApi(text: string): Map<string, Operation> {
   return operations;
 }
 
-function templateRegex(path: string): RegExp {
-  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp("^" + escaped.replace(/\\\{[^/]+?\\\}/g, "[^/]+") + "$");
+/** Does the real path fit the template of the contract: same segments, a `{name}` segment takes any text. */
+function fitsTemplate(template: string, real: string): boolean {
+  const wanted = template.split("/");
+  const given = real.split("/");
+  if (wanted.length !== given.length) return false;
+  return wanted.every((part, index) => (part.startsWith("{") && part.endsWith("}") ? given[index] !== "" : part === given[index]));
 }
 
 interface Recorded {
@@ -158,7 +161,7 @@ async function runAll(): Promise<Array<[string, Recorded]>> {
 
 function find(request: Recorded): Operation[] {
   return [...operations.entries()]
-    .filter(([key, op]) => key.startsWith(request.method + " ") && templateRegex(op.path).test(request.path))
+    .filter(([key, op]) => key.startsWith(request.method + " ") && fitsTemplate(op.path, request.path))
     .map(([, op]) => op);
 }
 
