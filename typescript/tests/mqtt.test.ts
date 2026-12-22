@@ -4,6 +4,8 @@
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
 // No broker and no network: the messages are fed by hand, as a client would deliver them.
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -24,7 +26,8 @@ test("it subscribes with the quality of service of the contract", () => {
 });
 
 test("the topics match the contract of the server when it is next to this repository", (context) => {
-  const path = new URL("../../../SYNWAVE-SERVER/schemas/synwave-server-async.yaml", import.meta.url);
+  const server = process.env.SYNWAVE_SERVER_DIR || fileURLToPath(new URL("../../../SYNWAVE-SERVER", import.meta.url));
+  const path = join(server, "schemas", "synwave-server-async.yaml");
   if (!existsSync(path)) return context.skip("the contract of the server is not next to this repository");
   const text = readFileSync(path, "utf8");
   for (const { topic } of Object.values(TOPICS)) assert.ok(text.includes(`address: ${topic}\n`), topic);
