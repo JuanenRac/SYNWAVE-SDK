@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Tests of the Python client against a scripted socket: the WebSocket handshake refusals, frames of every length, masked and fragmented messages, pings, close frames with and without a code, the size limits, sends that fail, the read routes that had no test and the two reconnection paths of the event stream that none reached (coverage of the Python package goes from 94% to 100%).
 - Python and TypeScript clients now take a token and cover the authenticated read routes of the server: who the token is (`me`), system, capabilities, transmitter, telemetry, alarms, configurations and events after the last one seen.
 - Orders for the three actions a client may give: mute the RF output, acknowledge an alarm and clear a fault. The actor is the one of the token, each order gets its own identifier unless one is given, and the time is in UTC.
 - A refusal of the server is raised as an error that keeps the HTTP status, the API code, the retry hint and the details (`ApiError`); an answer that is not an API envelope becomes `UNKNOWN`.
