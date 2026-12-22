@@ -35,6 +35,25 @@ class ApiError(Exception):
         return [str(item) for item in found] if isinstance(found, list) else []
 
 
+def mute_status(view: object) -> str:
+    """What may be said of the request to mute: REQUESTED, CONFIRMED, UNCONFIRMED or UNKNOWN.
+
+    Takes a transmitter view, or anything that carries one: what `transmitter()` or `system()` return, the `data` of a
+    snapshot, or the answer of `inhibit_rf()`. UNKNOWN whenever the server does not say (no request, or a server that does
+    not track it) or says something not understood, and it is never to be read as muted. CONFIRMED is kept only while the
+    RF condition of the same view says muted too.
+    """
+    for key in ("resource", "transmitter"):
+        if isinstance(view, dict) and isinstance(view.get(key), dict):
+            view = view[key]
+    if not isinstance(view, dict) or not isinstance(view.get("mute_request"), dict):
+        return "UNKNOWN"
+    status = view["mute_request"].get("status")
+    if status == "CONFIRMED" and view.get("rf_condition") not in ("MUTED", "FAULT-MUTED"):
+        return "UNCONFIRMED"
+    return status if status in ("REQUESTED", "CONFIRMED", "UNCONFIRMED") else "UNKNOWN"
+
+
 class SynwaveClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8470", timeout: float = 5.0, token: str | None = None):
         if urlsplit(base_url).scheme not in ("http", "https"):
@@ -176,7 +195,10 @@ class SynwaveClient:
         return self._request("POST", "/api/v1" + path, body)["data"]
 
     def inhibit_rf(self, reason: str | None = None, command_id: str | None = None) -> dict:
-        """Mute the RF output. Sending the same `command_id` again does nothing more."""
+        """Ask to mute the RF output. It is only a request: `mute_status()` says whether it was confirmed.
+
+        Sending the same `command_id` again does nothing more.
+        """
         return self._command("/rf/inhibit", "rf.inhibit", "rf", reason, None, command_id)
 
     def acknowledge_alarm(self, alarm_id: str, reason: str | None = None, command_id: str | None = None) -> dict:

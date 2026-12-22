@@ -25,6 +25,27 @@ export class ApiError extends Error {
   }
 }
 
+export type MuteStatus = "REQUESTED" | "CONFIRMED" | "UNCONFIRMED" | "UNKNOWN";
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * What may be said of the request to mute. Takes a transmitter view, or anything that carries one: what `transmitter()` or
+ * `system()` return, the data of a snapshot, or the answer of `inhibitRf()`. UNKNOWN whenever the server does not say (no
+ * request, or a server that does not track it) or says something not understood, and it is never to be read as muted.
+ * CONFIRMED is kept only while the RF condition of the same view says muted too.
+ */
+export function muteStatus(source: unknown): MuteStatus {
+  let view = source;
+  for (const key of ["resource", "transmitter"]) {
+    if (isObject(view) && isObject(view[key])) view = view[key];
+  }
+  if (!isObject(view) || !isObject(view.mute_request)) return "UNKNOWN";
+  const status = view.mute_request.status;
+  if (status === "CONFIRMED" && view.rf_condition !== "MUTED" && view.rf_condition !== "FAULT-MUTED") return "UNCONFIRMED";
+  return status === "REQUESTED" || status === "CONFIRMED" || status === "UNCONFIRMED" ? status : "UNKNOWN";
+}
+
 export class SynwaveClient {
   private readonly base: string;
   private actor: string | undefined;
@@ -97,7 +118,7 @@ export class SynwaveClient {
     return this.data("/events" + (text === "" ? "" : "?" + text));
   }
 
-  /** Mute the RF output. Sending the same `commandId` again does nothing more. */
+  /** Ask to mute the RF output; `muteStatus` says whether it was confirmed. Sending the same `commandId` again does nothing more. */
   inhibitRf(reason?: string, commandId?: string): Promise<unknown> {
     return this.command("/rf/inhibit", "rf.inhibit", "rf", reason, undefined, commandId);
   }
