@@ -21,6 +21,13 @@ GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 MAX_MESSAGE = 4 * 1024 * 1024
 
 
+def tls_context() -> ssl.SSLContext:
+    """The TLS context of a wss connection: certificates and host name checked, TLS 1.2 as the lowest version."""
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return context
+
+
 class WebSocketClosed(Exception):
     """The connection ended. `code` is the close code of the server, or None when it just dropped."""
 
@@ -41,7 +48,7 @@ class WebSocket:
         host = parts.hostname or ""
         raw = socket.create_connection((host, port), timeout=timeout)
         try:
-            self._socket = ssl.create_default_context().wrap_socket(raw, server_hostname=host) if parts.scheme == "wss" else raw
+            self._socket = tls_context().wrap_socket(raw, server_hostname=host) if parts.scheme == "wss" else raw
             self._handshake(parts.netloc, (parts.path or "/") + (("?" + parts.query) if parts.query else ""))
         except BaseException:
             raw.close()
