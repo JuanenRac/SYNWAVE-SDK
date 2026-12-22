@@ -135,10 +135,13 @@ class MqttFollower:
         if not isinstance(answer, dict) or answer.get("snapshot_required"):
             return [{"kind": "gap", "reason": "events_lost"}]
         out: list[dict] = []
+        hole = False
         for missed in answer.get("events") or []:
-            if isinstance(missed, dict) and isinstance(missed.get("sequence"), int) and self.sequence < missed["sequence"] < upto:
-                self.sequence = missed["sequence"]
+            number = missed.get("sequence") if isinstance(missed, dict) else None
+            if isinstance(number, int) and not isinstance(number, bool) and self.sequence < number < upto:
+                hole = hole or number != self.sequence + 1
+                self.sequence = number
                 out.append({"kind": "event", "event": missed, "replayed": True})
-        if self.sequence + 1 != upto:
+        if hole or self.sequence + 1 != upto:
             out.append({"kind": "gap", "reason": "events_lost"})
         return out

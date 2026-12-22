@@ -26,7 +26,7 @@ class ApiError(Exception):
         self.code = code
         self.message = message
         self.retryable = retryable
-        self.details = details or {}
+        self.details = details if isinstance(details, dict) else {}
 
     @property
     def blockers(self) -> list[str]:
