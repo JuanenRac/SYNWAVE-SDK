@@ -64,6 +64,22 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 
 带令牌的 Python 与 TypeScript 客户端：健康、信息、当前身份、读数、告警和事件、配置事务、断线重连且不丢失事件的事件 WebSocket 跟随器，以及静音射频、确认告警和清除故障的命令。服务器的拒绝会以带错误码的错误返回。没有任何调用会使能或发射。附带测试。
 
+## 📸 屏幕截图
+
+所示命令的真实输出，由 `tools/screenshots.py`（工作流 `Screenshots`）绘制成图片。所有数值均为模拟值，并非硬件测量结果。
+
+<p align="center">
+  <img src="docs/screenshots/health-and-state.png" alt="针对模拟服务器的健康与状态示例" width="90%">
+  <br>
+  <sub>针对模拟服务器的健康与状态示例</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/follow-events.png" alt="触发模拟故障时跟踪事件" width="90%">
+  <br>
+  <sub>触发模拟故障时跟踪事件</sub>
+</p>
+
 ## 📊 项目状态
 
 | 项目 | 状态 |

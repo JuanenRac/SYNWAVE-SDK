@@ -64,6 +64,22 @@ Elles n'utilisent que ce que publie SYNWAVE-SERVER, avec les contrats de SYNWAVE
 
 Un client Python et un client TypeScript avec jeton : santé, informations, qui vous êtes, mesures, alarmes et événements, les transactions de configuration, un suiveur du WebSocket des événements qui se reconnecte sans perdre d'événements, et les ordres pour couper la RF, acquitter une alarme et effacer un défaut. Les refus du serveur arrivent comme des erreurs avec leur code. Aucun appel n'arme ni n'émet. Avec des tests.
 
+## 📸 Captures d'écran
+
+Sortie réelle des commandes affichées, dessinée en image par `tools/screenshots.py` (workflow `Screenshots`). Toutes les valeurs sont simulées, ce ne sont pas des mesures sur du matériel.
+
+<p align="center">
+  <img src="docs/screenshots/health-and-state.png" alt="Les exemples de santé et d&#x27;état face au serveur simulé" width="90%">
+  <br>
+  <sub>Les exemples de santé et d'état face au serveur simulé</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/follow-events.png" alt="Suivi des événements pendant qu&#x27;un défaut simulé est déclenché" width="90%">
+  <br>
+  <sub>Suivi des événements pendant qu'un défaut simulé est déclenché</sub>
+</p>
+
 ## 📊 État du projet
 
 | Élément | État |

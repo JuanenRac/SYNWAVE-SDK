@@ -64,6 +64,22 @@ SYNWAVE-SERVER が公開するものだけを、SYNWAVE-CORE の契約に沿っ�
 
 トークン付きの Python と TypeScript のクライアントです。ヘルス、情報、自分の身元、測定値、アラームとイベントの取得に加え、設定トランザクション、イベントを失わずに再接続するイベント WebSocket のフォロワー、RF の消音、アラームの確認応答、故障の解除の命令を送れます。サーバーの拒否はコード付きのエラーとして届きます。送信を有効化・開始する呼び出しはありません。テスト付きです。
 
+## 📸 スクリーンショット
+
+表示されているコマンドの実際の出力を `tools/screenshots.py`（ワークフロー `Screenshots`）が画像にしたものです。値はすべてシミュレーションであり、ハードウェアの測定値ではありません。
+
+<p align="center">
+  <img src="docs/screenshots/health-and-state.png" alt="シミュレートサーバーに対するヘルスと状態のサンプル" width="90%">
+  <br>
+  <sub>シミュレートサーバーに対するヘルスと状態のサンプル</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/follow-events.png" alt="模擬障害を発生させながらのイベント追跡" width="90%">
+  <br>
+  <sub>模擬障害を発生させながらのイベント追跡</sub>
+</p>
+
 ## 📊 プロジェクトの状況
 
 | 項目 | 状態 |

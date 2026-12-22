@@ -64,6 +64,22 @@ Sie nutzen nur, was SYNWAVE-SERVER veröffentlicht, mit den Verträgen aus SYNWA
 
 Ein Python- und ein TypeScript-Client mit Token: Zustand, Information, wer man ist, Messwerte, Alarme und Ereignisse, Konfigurationstransaktionen, ein Verfolger des WebSocket der Ereignisse, der sich ohne Ereignisverlust neu verbindet, sowie die Befehle zum Stummschalten der HF, zum Quittieren eines Alarms und zum Löschen einer Störung. Ablehnungen des Servers kommen als Fehler mit ihrem Code an. Kein Aufruf scharfschaltet oder sendet. Mit Tests.
 
+## 📸 Bildschirmfotos
+
+Echte Ausgabe der gezeigten Befehle, als Bild gezeichnet von `tools/screenshots.py` (Workflow `Screenshots`). Alle Werte sind simuliert, keine Messungen an Hardware.
+
+<p align="center">
+  <img src="docs/screenshots/health-and-state.png" alt="Die Beispiele für Zustand und Status gegen den simulierten Server" width="90%">
+  <br>
+  <sub>Die Beispiele für Zustand und Status gegen den simulierten Server</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/follow-events.png" alt="Verfolgen der Ereignisse, während ein simulierter Fehler ausgelöst wird" width="90%">
+  <br>
+  <sub>Verfolgen der Ereignisse, während ein simulierter Fehler ausgelöst wird</sub>
+</p>
+
 ## 📊 Projektstatus
 
 | Punkt | Stand |

@@ -64,6 +64,22 @@ Usano solo ciò che pubblica SYNWAVE-SERVER, con i contratti di SYNWAVE-CORE. Pr
 
 Un client Python e uno TypeScript con token: stato, informazioni, chi sei, letture, allarmi ed eventi, transazioni di configurazione, un seguitore del WebSocket degli eventi che si riconnette senza perdere eventi, e i comandi per silenziare la RF, riconoscere un allarme e cancellare un guasto. I rifiuti del server arrivano come errori con il loro codice. Nessuna chiamata arma o trasmette. Con test.
 
+## 📸 Schermate
+
+Output reale dei comandi mostrati, disegnato come immagine da `tools/screenshots.py` (workflow `Screenshots`). Tutti i valori sono simulati, non misure su hardware.
+
+<p align="center">
+  <img src="docs/screenshots/health-and-state.png" alt="Gli esempi di salute e stato contro il server simulato" width="90%">
+  <br>
+  <sub>Gli esempi di salute e stato contro il server simulato</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/follow-events.png" alt="Seguendo gli eventi mentre viene generato un guasto simulato" width="90%">
+  <br>
+  <sub>Seguendo gli eventi mentre viene generato un guasto simulato</sub>
+</p>
+
 ## 📊 Stato del progetto
 
 | Voce | Stato |

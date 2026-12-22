@@ -64,6 +64,22 @@ They only use what SYNWAVE-SERVER publishes, with the contracts of SYNWAVE-CORE.
 
 A Python client and a TypeScript client with a token: health, information, who you are, readings, alarms and events, configuration transactions, a follower of the WebSocket of events that reconnects without losing events, and the orders to mute the RF output, acknowledge an alarm and clear a fault. Server refusals arrive as errors with their code. No call arms or transmits. Tests included.
 
+## 📸 Screenshots
+
+Real output of the commands shown, drawn as pictures by `tools/screenshots.py` (workflow `Screenshots`). Every value is simulated, not a measurement of hardware.
+
+<p align="center">
+  <img src="docs/screenshots/health-and-state.png" alt="The examples of health and state, against the simulated server" width="90%">
+  <br>
+  <sub>The examples of health and state, against the simulated server</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/follow-events.png" alt="Following the events while a simulated fault is raised" width="90%">
+  <br>
+  <sub>Following the events while a simulated fault is raised</sub>
+</p>
+
 ## 📊 Project status
 
 | Item | State |
