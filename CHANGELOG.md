@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Tests of the Python client against a local stand-in: method, path and body of every call, the session token after signing in and out, and refusals that are cut or have another shape.
+
 ### Changed
 
 - Installing an update or going back takes the two steps the server asks for: the first call answers an identifier (`confirmation_id`, `confirmationId`) and the second gives the order with it. Code that made one call has to make both. `install_update` also takes a time for later, and `cancel_update` / `cancelUpdate` takes it back.
