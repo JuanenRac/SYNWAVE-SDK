@@ -6,7 +6,7 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 |---|---|---|
 | `login`, `logout`, `account` | `login`, `logout`, `account` | anyone with an account |
 | `change_password` | `changePassword` | the signed in user |
-| `setup_two_factor`, `confirm_two_factor`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `stopTwoFactor` | the signed in user |
+| `setup_two_factor`, `confirm_two_factor`, `renew_recovery_codes`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `renewRecoveryCodes`, `stopTwoFactor` | the signed in user |
 | `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
 | `audit_events` | `auditEvents` | a role with the audit permission |
 | `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |

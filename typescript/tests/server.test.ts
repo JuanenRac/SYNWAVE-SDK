@@ -77,11 +77,14 @@ test("accounts, the second factor, users, backup and updates against the server"
   await assert.rejects(user.users(), (error: unknown) => error instanceof ApiError && error.code === "PERMISSION_DENIED");
 
   const { secret } = await user.setupTwoFactor(password);
-  await user.confirmTwoFactor(oneTimeCode(secret));
+  const first = (await user.confirmTwoFactor(oneTimeCode(secret))).recovery_codes ?? [];
   await user.logout();
   await assert.rejects(user.login("maria", password), refused("code_required"));
   await user.login("maria", password, oneTimeCode(secret, 1));
   assert.equal((await user.account()).two_factor, true);
+  const renewed = (await user.renewRecoveryCodes(password)).recovery_codes;
+  assert.ok(renewed.length > 0);
+  assert.ok(renewed.every((code) => !first.includes(code)));
   await user.stopTwoFactor(password);
   await user.changePassword(password, `${password}-new`);
   await admin.changeUser("maria", { resetTwoFactor: true });

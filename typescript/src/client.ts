@@ -262,6 +262,11 @@ export class SynwaveClient {
     return this.machine("POST", "/auth/two-factor/confirm", { code }) as Promise<{ recovery_codes?: string[] }>;
   }
 
+  /** New recovery codes; the old ones stop working. They are shown only in this answer, so keep them. */
+  renewRecoveryCodes(password: string): Promise<{ recovery_codes: string[] }> {
+    return this.machine("POST", "/auth/two-factor/recovery", { password }) as Promise<{ recovery_codes: string[] }>;
+  }
+
   async stopTwoFactor(password: string): Promise<void> {
     await this.machine("POST", "/auth/two-factor/off", { password });
   }

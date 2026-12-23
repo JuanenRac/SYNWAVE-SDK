@@ -33,8 +33,6 @@ from synwave_sdk.client import ApiError, SynwaveClient, mute_status
 
 SERVER_DIR = os.environ.get("SYNWAVE_SERVER_DIR", "")
 SKIP = "SYNWAVE_SERVER_DIR is not set; the tests against a real server are skipped"
-# Routes of the second factor that this SDK does not cover yet.
-NOT_COVERED = re.compile(r"recover|qr", re.IGNORECASE)
 
 
 def one_time_code(secret: str, offset: int = 0) -> str:
@@ -151,12 +149,15 @@ class ServerTest(unittest.TestCase):
         sdk.login(name, password)
         started = sdk.setup_two_factor(password)
         self.assertTrue(started["uri"].startswith("otpauth://totp/"))
-        sdk.confirm_two_factor(one_time_code(started["secret"]))
+        first = sdk.confirm_two_factor(one_time_code(started["secret"]))["recovery_codes"]
         sdk.logout()
         self.refused("code_required", lambda: sdk.login(name, password))
         # A code is not accepted twice: the next one is inside the tolerance of the server.
         sdk.login(name, password, one_time_code(started["secret"], 1))
         self.assertTrue(sdk.account()["two_factor"])
+        renewed = sdk.renew_recovery_codes(password)["recovery_codes"]
+        self.assertTrue(renewed)
+        self.assertFalse(set(renewed) & set(first))
         sdk.stop_two_factor(password)
         self.assertFalse(sdk.account()["two_factor"])
 
@@ -255,6 +256,7 @@ class ServerTest(unittest.TestCase):
             sdk.change_password("a", "b")
             sdk.setup_two_factor("p")
             sdk.confirm_two_factor("000000")
+            sdk.renew_recovery_codes("p")
             sdk.stop_two_factor("p")
             sdk.server_info()
             sdk.server_logs()
@@ -277,7 +279,7 @@ class ServerTest(unittest.TestCase):
             pattern = "^" + re.sub(r":\w+", "[^/]+", path) + "$"
             return any(method == used and re.match(pattern, url) for used, url in sent)
 
-        missing = [f"{method} {path}" for method, path in sorted(routes) if not covered(method, path) and not NOT_COVERED.search(path)]
+        missing = [f"{method} {path}" for method, path in sorted(routes) if not covered(method, path)]
         self.assertEqual(missing, [], "a route of the server has no client call")
 
 
