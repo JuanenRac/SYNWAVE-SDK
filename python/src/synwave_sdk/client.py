@@ -290,6 +290,19 @@ class SynwaveClient:
         body = {"passphrase": passphrase, "backup": backup, "confirm": confirm}
         return self._machine("POST", "/admin/backup/restore", body, timeout=self._slow())
 
+    def nodes(self) -> dict:
+        """The nodes of the unit (`nodes`), each with its `status`, `enrolled` and `fingerprint`. Any role that reads."""
+        return self._machine("GET", "/nodes")
+
+    def enrol_node(self, node_id: str, fingerprint: str, confirm: bool = False) -> dict:
+        """Enrol the unit seen at that place; another fingerprint is refused, and so is a call without `confirm` True.
+        Administrator only. Enrolling a node never arms or enables anything."""
+        return self._machine("POST", f"/nodes/{quote(node_id, safe='')}/enrol", {"fingerprint": fingerprint, "confirm": confirm})
+
+    def remove_node(self, node_id: str, confirm: bool = False) -> dict:
+        """Take a node off the enrolled ones. Administrator only; refused unless `confirm` is True."""
+        return self._machine("POST", f"/nodes/{quote(node_id, safe='')}/delete", {"confirm": confirm})
+
     def updates(self) -> dict:
         """Switches, installed versions, the package waiting for a decision and the last report."""
         return self._machine("GET", "/admin/update")

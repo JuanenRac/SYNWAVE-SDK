@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `nodes`, `enrol_node` and `remove_node` (Python) and `nodes`, `enrolNode` and `removeNode` (TypeScript) read the nodes of the unit and enrol or remove one with `confirm`. They need a SYNWAVE-SERVER that has the routes. None of them touches the transmitter.
 - Python and TypeScript clients cover programs, their source and emergency file, content streams and input modules. They need a SYNWAVE-SERVER that has the routes. None of them touches the transmitter.
 - `audit_export` (Python) and `auditExport` (TypeScript) fetch the audit as a JSONL file with its final hash and signature. They need a SYNWAVE-SERVER that has the route.
 - `verify_audit_trail` (Python) and `verifyAuditTrail` (TypeScript) ask whether the hash chain of the audit is whole and where it breaks. They need a SYNWAVE-SERVER that has the route.
