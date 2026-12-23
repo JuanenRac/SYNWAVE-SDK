@@ -53,6 +53,16 @@ class FollowerTest(unittest.TestCase):
         self.assertEqual(feed(follower, "status", {**ok, "status": "offline"}, retain=True)[0]["status"], "offline")
         self.assertEqual(feed(follower, "status", {**ok, "transmit": "armed"})[0]["kind"], "invalid")
 
+    def test_the_version_of_the_contract(self):
+        follower = MqttFollower()
+        ok = {"service": "synwave-server", "version": "0.0.3", "status": "ok", "transmit": "inhibited"}
+        self.assertIsNone(feed(follower, "status", ok)[0]["contract"])
+        for version in ("1.0", "1.7"):
+            self.assertEqual(feed(follower, "status", {**ok, "contract": version})[0]["contract"], version)
+        for version in ("2.0", "0.1", "1", "1.0.0", "", 1.0, None):
+            items = feed(follower, "status", {**ok, "contract": version})
+            self.assertEqual([i["kind"] for i in items], ["invalid"], version)
+
     def test_events_come_once_and_in_order(self):
         follower = MqttFollower()
         self.assertEqual([i["event"]["sequence"] for i in feed(follower, "events", event(4))], [4])

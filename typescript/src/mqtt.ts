@@ -19,16 +19,20 @@ export const TOPICS = {
   telemetry: { topic: "synwave/server/telemetry", qos: 0, retain: false },
 } as const;
 
+/** Major version of the MQTT contract this reader follows; any minor version of it only adds to it. */
+export const CONTRACT_MAJOR = 1;
+
 type Name = keyof typeof TOPICS;
 
 /**
- * - `status`: the status of the server (`ok`, or `offline` from its last will).
+ * - `status`: the status of the server (`ok`, or `offline` from its last will) with `contract`, the version of the MQTT contract
+ *   it speaks (null from a server that does not say it). A status of another major version is `invalid`.
  * - `event`: an event, once and in order; `replayed` is true when it was fetched after a jump in the sequence.
  * - `gap`: events may have been lost (`restarted`: another `boot_id`; `events_lost`). Read the state again.
  * - `alarms` and `telemetry`: the active alarms and the readings of one sampling.
  */
 export type MqttItem =
-  | { kind: "status"; status: "ok" | "offline"; service: string; version: string }
+  | { kind: "status"; status: "ok" | "offline"; service: string; version: string; contract: string | null }
   | { kind: "event"; event: SynwaveEvent; replayed: boolean }
   | { kind: "gap"; reason: "restarted" | "events_lost" }
   | { kind: "alarms"; boot_id: string; timestamp_utc: string; alarms: Record<string, unknown>[] }
@@ -56,6 +60,10 @@ function problem(name: Name, body: Body): string | null {
   if (name === "status") {
     if (body.status !== "ok" && body.status !== "offline") return "status must be ok or offline";
     if (body.transmit !== "inhibited") return "transmit must be inhibited";
+    if (body.contract !== undefined) {
+      const version = typeof body.contract === "string" ? /^([0-9]+)\.[0-9]+$/.exec(body.contract) : null;
+      if (version === null || Number(version[1]) !== CONTRACT_MAJOR) return "this version of the MQTT contract is not supported";
+    }
     return !isText(body.service) ? "service must be a text" : !isText(body.version) ? "version must be a text" : null;
   }
   if (name === "events") {
@@ -95,7 +103,7 @@ export class MqttFollower {
     if (!isObject(body)) return invalid("the payload is not an object");
     const wrong = problem(name, body);
     if (wrong !== null) return invalid(wrong);
-    if (name === "status") return [{ kind: "status", status: body.status as "ok" | "offline", service: body.service as string, version: body.version as string }];
+    if (name === "status") return [{ kind: "status", status: body.status as "ok" | "offline", service: body.service as string, version: body.version as string, contract: (body.contract as string | undefined) ?? null }];
     if (name === "events") return this.event(body as unknown as SynwaveEvent);
     if (name === "alarms") return [{ kind: "alarms", boot_id: body.boot_id as string, timestamp_utc: body.timestamp_utc as string, alarms: body.alarms as Body[] }];
     return [{ kind: "telemetry", boot_id: body.boot_id as string, timestamp_utc: body.timestamp_utc as string, readings: body.readings as Body[] }];
