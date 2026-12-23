@@ -62,7 +62,7 @@ Elles n'utilisent que ce que publie SYNWAVE-SERVER, avec les contrats de SYNWAVE
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Un client Python et un client TypeScript avec jeton : santé, informations, qui vous êtes, mesures, alarmes et événements, les transactions de configuration, un suiveur du WebSocket des événements qui se reconnecte sans perdre d'événements, et les ordres pour couper la RF, acquitter une alarme et effacer un défaut. Les refus du serveur arrivent comme des erreurs avec leur code. Aucun appel n'arme ni n'émet. Avec des tests. Les deux clients lisent aussi l'état d'une demande de coupure : demandée, confirmée, non confirmée ou inconnue.
+Un client Python et un client TypeScript avec jeton : santé, informations, qui vous êtes, mesures, alarmes et événements, les transactions de configuration, un suiveur du WebSocket des événements qui se reconnecte sans perdre d'événements, et les ordres pour couper la RF, acquitter une alarme et effacer un défaut. Les refus du serveur arrivent comme des erreurs avec leur code. Aucun appel n'arme ni n'émet. Avec des tests. Les deux clients lisent aussi l'état d'une demande de coupure : demandée, confirmée, non confirmée ou inconnue. Ils couvrent aussi la connexion, les utilisateurs, les codes à usage unique, les sauvegardes, les mises à jour (avec leurs deux étapes de confirmation) et le panneau du serveur.
 
 ## 📸 Captures d'écran
 
@@ -85,7 +85,7 @@ Sortie réelle des commandes affichées, dessinée en image par `tools/screensho
 | Élément | État |
 |---|---|
 | Ossature, tests et CI | 🟡 |
-| Fonctions | 💡 |
+| Fonctions | 🟡 |
 | Validation sur matériel réel | 🔴 |
 
 🟡 commencé, 💡 prévu, 🔴 non fait.

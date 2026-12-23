@@ -62,7 +62,7 @@ Sie nutzen nur, was SYNWAVE-SERVER veröffentlicht, mit den Verträgen aus SYNWA
 
 ## 🔧 Was heute vorhanden ist
 
-Ein Python- und ein TypeScript-Client mit Token: Zustand, Information, wer man ist, Messwerte, Alarme und Ereignisse, Konfigurationstransaktionen, ein Verfolger des WebSocket der Ereignisse, der sich ohne Ereignisverlust neu verbindet, sowie die Befehle zum Stummschalten der HF, zum Quittieren eines Alarms und zum Löschen einer Störung. Ablehnungen des Servers kommen als Fehler mit ihrem Code an. Kein Aufruf scharfschaltet oder sendet. Mit Tests. Beide Clients lesen außerdem den Zustand einer Stummschaltanforderung: angefordert, bestätigt, unbestätigt oder unbekannt.
+Ein Python- und ein TypeScript-Client mit Token: Zustand, Information, wer man ist, Messwerte, Alarme und Ereignisse, Konfigurationstransaktionen, ein Verfolger des WebSocket der Ereignisse, der sich ohne Ereignisverlust neu verbindet, sowie die Befehle zum Stummschalten der HF, zum Quittieren eines Alarms und zum Löschen einer Störung. Ablehnungen des Servers kommen als Fehler mit ihrem Code an. Kein Aufruf scharfschaltet oder sendet. Mit Tests. Beide Clients lesen außerdem den Zustand einer Stummschaltanforderung: angefordert, bestätigt, unbestätigt oder unbekannt. Sie decken außerdem Anmeldung, Benutzer, Einmalcodes, Sicherungen, Programm-Updates (mit ihren zwei Bestätigungsschritten) und das Server-Panel ab.
 
 ## 📸 Bildschirmfotos
 
@@ -85,7 +85,7 @@ Echte Ausgabe der gezeigten Befehle, als Bild gezeichnet von `tools/screenshots.
 | Punkt | Stand |
 |---|---|
 | Grundgerüst, Tests und CI | 🟡 |
-| Funktionen | 💡 |
+| Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
 🟡 begonnen, 💡 geplant, 🔴 nicht erfolgt.
