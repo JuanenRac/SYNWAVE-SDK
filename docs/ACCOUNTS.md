@@ -8,7 +8,7 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `change_password` | `changePassword` | the signed in user |
 | `setup_two_factor`, `confirm_two_factor`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `stopTwoFactor` | the signed in user |
 | `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
-| `audit_events`, `verify_audit_trail` | `auditEvents`, `verifyAuditTrail` | a role with the audit permission |
+| `audit_events`, `verify_audit_trail`, `audit_export` | `auditEvents`, `verifyAuditTrail`, `auditExport` | a role with the audit permission |
 | `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |
 | `server_info`, `server_logs`, `diagnostics`, `restart_server` | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | administrator |
 | `updates`, `check_github_update`, `upload_update`, `install_update`, `cancel_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `cancelUpdate`, `rollbackUpdate` | administrator, service |

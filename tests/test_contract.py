@@ -119,6 +119,7 @@ def calls(sdk):
         ("getOperation", lambda: sdk.operation("op-1")),
         ("listAuditEvents", lambda: sdk.audit_events()),
         ("verifyAuditTrail", lambda: sdk.verify_audit_trail()),
+        ("exportAuditTrail", lambda: sdk.audit_export()),
         ("getConfigTransaction", lambda: sdk.config_transaction("txn-1")),
         ("createConfigTransaction", lambda: sdk.create_config_transaction({"rf.power": 1.0}, txn_id="txn-1")),
         ("stageConfigTransaction", lambda: sdk.stage_config_transaction("txn-1")),
