@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.3] - Node calls in the clients and the input model
+
 ### Added
 
 - The lists of states, error codes, roles and permissions of SYNWAVE-CORE in both clients (`synwave_sdk.shared`; exported by the TypeScript client), copied from its generated files with `tools/sync_contracts.py`. The `Role` type of the TypeScript client is now that list and includes `auditor`.
