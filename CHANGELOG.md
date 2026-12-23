@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Documentation of how to use the clients and how they are tested (`docs/INSTALL.md`, `docs/TESTING.md`).
 - Python and TypeScript clients cover the server panel: information, logs, diagnostics and the confirmed restart.
 - Python and TypeScript clients cover the routes of the server about the machine and its users: signing in and the own account, one-time codes, users, backup and restore, and updates by GitHub release or by package. `ApiError` has `reason`. Destructive calls need `confirm` set by the caller (`docs/ACCOUNTS.md`).
 - Tests of both clients against a real server, and a check that every account and update route has a client call. CI builds the current `main` of SYNWAVE-SERVER and SYNWAVE-CORE, so the contract tests run there instead of being skipped.
