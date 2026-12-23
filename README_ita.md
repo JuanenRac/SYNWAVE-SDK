@@ -62,7 +62,7 @@ Usano solo ciò che pubblica SYNWAVE-SERVER, con i contratti di SYNWAVE-CORE. Pr
 
 ## 🔧 Cosa c'è oggi
 
-Un client Python e uno TypeScript con token: stato, informazioni, chi sei, letture, allarmi ed eventi, transazioni di configurazione, un seguitore del WebSocket degli eventi che si riconnette senza perdere eventi, e i comandi per silenziare la RF, riconoscere un allarme e cancellare un guasto. I rifiuti del server arrivano come errori con il loro codice. Nessuna chiamata arma o trasmette. Con test. Entrambi i client leggono anche lo stato di una richiesta di silenziamento: richiesta, confermata, non confermata o sconosciuta.
+Un client Python e uno TypeScript con token: stato, informazioni, chi sei, letture, allarmi ed eventi, transazioni di configurazione, un seguitore del WebSocket degli eventi che si riconnette senza perdere eventi, e i comandi per silenziare la RF, riconoscere un allarme e cancellare un guasto. I rifiuti del server arrivano come errori con il loro codice. Nessuna chiamata arma o trasmette. Con test. Entrambi i client leggono anche lo stato di una richiesta di silenziamento: richiesta, confermata, non confermata o sconosciuta. Coprono anche l'accesso, gli utenti, i codici monouso, i backup, gli aggiornamenti (con i loro due passaggi di conferma) e il pannello del server.
 
 ## 📸 Schermate
 
@@ -85,7 +85,7 @@ Output reale dei comandi mostrati, disegnato come immagine da `tools/screenshots
 | Voce | Stato |
 |---|---|
 | Scheletro, test e CI | 🟡 |
-| Funzioni | 💡 |
+| Funzioni | 🟡 |
 | Validazione su hardware reale | 🔴 |
 
 🟡 avviato, 💡 previsto, 🔴 non fatto.

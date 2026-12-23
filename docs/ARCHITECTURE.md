@@ -8,6 +8,6 @@ Flow: Your program (Python or TypeScript) -> SYNWAVE-SDK (client) -> SYNWAVE-SER
 
 ## Today
 
-A Python client and a TypeScript client with a token: health, information, who you are, readings, alarms and events, configuration transactions, a follower of the WebSocket of events that reconnects without losing events, and the orders to mute the RF output, acknowledge an alarm and clear a fault. Server refusals arrive as errors with their code. No call arms or transmits. Tests included. Both clients also read the state of a mute request: requested, confirmed, not confirmed or unknown.
+A Python client and a TypeScript client with a token: health, information, who you are, readings, alarms and events, configuration transactions, a follower of the WebSocket of events that reconnects without losing events, and the orders to mute the RF output, acknowledge an alarm and clear a fault. Server refusals arrive as errors with their code. No call arms or transmits. Tests included. Both clients also read the state of a mute request: requested, confirmed, not confirmed or unknown. They also cover signing in, users, one-time codes, backups, program updates (with their two confirmation steps) and the server panel.
 
 ![Architecture](../images/architecture.svg)
