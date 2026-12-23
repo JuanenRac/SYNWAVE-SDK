@@ -29,7 +29,7 @@ from unittest import mock
 from urllib.error import URLError
 
 from synwave_sdk import client as client_module
-from synwave_sdk.client import ApiError, SynwaveClient, mute_status
+from synwave_sdk.client import ApiError, SynwaveClient, confirmation_id, mute_status
 
 SERVER_DIR = os.environ.get("SYNWAVE_SERVER_DIR", "")
 SKIP = "SYNWAVE_SERVER_DIR is not set; the tests against a real server are skipped"
@@ -217,11 +217,14 @@ class ServerTest(unittest.TestCase):
         plan = admin.upload_update(self.package_name, self.package, self.signature)["plan"]
         self.assertEqual((plan["component"], plan["version"]), ("server", "999.0.0"))
         self.refused("confirmation_missing", lambda: admin.install_update(plan["plan_id"]))
-        admin.install_update(plan["plan_id"], confirm=True)
+        asked = admin.install_update(plan["plan_id"], confirm=True)
+        self.assertIsNotNone(confirmation_id(asked))
+        admin.install_update(plan["plan_id"], confirm=True, confirmation=confirmation_id(asked))
         installed = {entry["id"]: entry["installed"] for entry in admin.updates()["components"]}
         self.assertEqual(installed["server"], "999.0.0")
         self.refused("confirmation_missing", lambda: admin.rollback_update("server"))
-        admin.rollback_update("server", confirm=True)
+        asked = admin.rollback_update("server", confirm=True)
+        admin.rollback_update("server", confirm=True, confirmation=confirmation_id(asked))
         installed = {entry["id"]: entry["installed"] for entry in admin.updates()["components"]}
         self.assertNotEqual(installed["server"], "999.0.0")
 
@@ -271,6 +274,7 @@ class ServerTest(unittest.TestCase):
             sdk.upload_update("f", b"", "s")
             sdk.install_update("p")
             sdk.rollback_update("server")
+            sdk.cancel_update()
             sdk.logout()
 
         def covered(method, path):

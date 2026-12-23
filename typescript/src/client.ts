@@ -71,6 +71,12 @@ interface RequestOptions {
 /** The time allowed to the calls that move a whole package or derive a key. */
 const SLOW_MS = 120_000;
 
+/** The identifier that the first step of an installation or a return answers; undefined when the order was already taken. */
+export function confirmationId(view: unknown): string | undefined {
+  const id = (view as { confirmation?: { id?: unknown } } | null | undefined)?.confirmation?.id;
+  return typeof id === "string" ? id : undefined;
+}
+
 export class SynwaveClient {
   private readonly base: string;
   private actor: string | undefined;
@@ -335,13 +341,23 @@ export class SynwaveClient {
       { raw: data, headers: { "X-Synwave-File": fileName, "X-Synwave-Signature": signature.trim() }, timeoutMs: SLOW_MS });
   }
 
-  /** Install the plan that `updates` shows. The server refuses unless `confirm` is true. */
-  installUpdate(planId: string, confirm = false, downgrade = false): Promise<unknown> {
-    return this.machine("POST", "/admin/update/install", { plan_id: planId, confirm, downgrade }, { timeoutMs: SLOW_MS });
+  /**
+   * Install the plan that `updates` shows, in two steps. Without `confirmation` nothing changes: the answer carries
+   * `confirmation.id` (see `confirmationId`), and the same call with it gives the order. `at` (ISO 8601) sets the
+   * installation for later. The server refuses unless `confirm` is true.
+   */
+  installUpdate(planId: string, confirm = false, downgrade = false, confirmation?: string, at?: string): Promise<unknown> {
+    return this.machine("POST", "/admin/update/install", { plan_id: planId, confirm, downgrade, confirmation, at }, { timeoutMs: SLOW_MS });
   }
 
-  rollbackUpdate(component: Component, confirm = false): Promise<unknown> {
-    return this.machine("POST", "/admin/update/rollback", { component, confirm }, { timeoutMs: SLOW_MS });
+  /** Take a scheduled installation back. */
+  cancelUpdate(): Promise<unknown> {
+    return this.machine("POST", "/admin/update/cancel", {});
+  }
+
+  /** Go back to the previous version, in the same two steps as `installUpdate`. */
+  rollbackUpdate(component: Component, confirm = false, confirmation?: string): Promise<unknown> {
+    return this.machine("POST", "/admin/update/rollback", { component, confirm, confirmation }, { timeoutMs: SLOW_MS });
   }
 
   private async machine(method: string, path: string, body?: unknown, options?: RequestOptions): Promise<unknown> {

@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Installing an update or going back takes the two steps the server asks for: the first call answers an identifier (`confirmation_id`, `confirmationId`) and the second gives the order with it. Code that made one call has to make both. `install_update` also takes a time for later, and `cancel_update` / `cancelUpdate` takes it back.
+
 ### Added
 
 - Documentation of how to use the clients and how they are tested (`docs/INSTALL.md`, `docs/TESTING.md`).

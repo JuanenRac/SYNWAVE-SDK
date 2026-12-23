@@ -61,6 +61,13 @@ def mute_status(view: object) -> str:
     return status if status in ("REQUESTED", "CONFIRMED", "UNCONFIRMED") else "UNKNOWN"
 
 
+def confirmation_id(view: object) -> str | None:
+    """The identifier that the first step of an installation or a return answers; None when the order was already taken."""
+    found = view.get("confirmation") if isinstance(view, dict) else None
+    identifier = found.get("id") if isinstance(found, dict) else None
+    return identifier if isinstance(identifier, str) else None
+
+
 class SynwaveClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8470", timeout: float = 5.0, token: str | None = None):
         if urlsplit(base_url).scheme not in ("http", "https"):
@@ -286,14 +293,28 @@ class SynwaveClient:
         headers = {"X-Synwave-File": file_name, "X-Synwave-Signature": signature.strip()}
         return self._machine("POST", "/admin/update/upload", raw=package, extra=headers, timeout=self._slow())
 
-    def install_update(self, plan_id: str, confirm: bool = False, downgrade: bool = False) -> dict:
-        """Install the plan that `updates()` shows. The server refuses unless `confirm` is True."""
+    def install_update(self, plan_id: str, confirm: bool = False, downgrade: bool = False,
+                       confirmation: str | None = None, at: str | None = None) -> dict:
+        """Install the plan that `updates()` shows, in two steps. Without `confirmation` nothing changes: the answer
+        carries `confirmation.id` (see `confirmation_id`), and the same call with it gives the order. `at` is the time,
+        as an ISO 8601 text, of an installation set for later. The server refuses unless `confirm` is True."""
         body = {"plan_id": plan_id, "confirm": confirm, "downgrade": downgrade}
+        if confirmation is not None:
+            body["confirmation"] = confirmation
+        if at is not None:
+            body["at"] = at
         return self._machine("POST", "/admin/update/install", body, timeout=self._slow())
 
-    def rollback_update(self, component: str, confirm: bool = False) -> dict:
-        return self._machine("POST", "/admin/update/rollback", {"component": component, "confirm": confirm},
-                             timeout=self._slow())
+    def cancel_update(self) -> dict:
+        """Take a scheduled installation back."""
+        return self._machine("POST", "/admin/update/cancel", {})
+
+    def rollback_update(self, component: str, confirm: bool = False, confirmation: str | None = None) -> dict:
+        """Go back to the previous version, in the same two steps as `install_update`."""
+        body = {"component": component, "confirm": confirm}
+        if confirmation is not None:
+            body["confirmation"] = confirmation
+        return self._machine("POST", "/admin/update/rollback", body, timeout=self._slow())
 
     def _slow(self) -> float:
         """The time allowed to the calls that move a whole package or derive a key."""
