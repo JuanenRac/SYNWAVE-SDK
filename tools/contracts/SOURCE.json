@@ -1,0 +1,7 @@
+{
+  "source": "SYNWAVE-CORE",
+  "sha256": {
+    "shared.py": "226946a389882ebabeaa6b5112a6ca60ee2ebb95697f876d648ae274d84f7f8f",
+    "shared.ts": "d4a825edb414e0d4406e3506e49ab8707e84ca492e96a677194bfd320a729cb5"
+  }
+}
