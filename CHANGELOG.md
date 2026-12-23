@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Python and TypeScript clients cover the programme timetable and RDS: the programme in force, the timetable, its preview, replacing it, the manual override and its release, the RDS settings and the traffic announcement (`docs/PROGRAMME.md`). None of them arms, enables, unmutes or mutes the transmitter; the server checks the permission of each change.
 - Tests of the Python client against a local stand-in: method, path and body of every call, the session token after signing in and out, and refusals that are cut or have another shape.
 
 ### Changed

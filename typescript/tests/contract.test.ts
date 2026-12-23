@@ -131,6 +131,15 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["acknowledgeAlarm", () => sdk.acknowledgeAlarm("alarm-1")],
     ["clearFault", () => sdk.clearFault("alarm-1")],
     ["inhibitRf", () => sdk.inhibitRf("test")],
+    ["getProgramme", () => sdk.programme()],
+    ["getTimetable", () => sdk.timetable()],
+    ["previewProgramme", () => sdk.previewProgramme(3, "2030-01-01T00:00:00Z")],
+    ["setTimetable", () => sdk.setTimetable(0, {})],
+    ["overrideProgramme", () => sdk.overrideProgramme({ radiotext: "x" }, 5)],
+    ["releaseProgramme", () => sdk.releaseProgramme()],
+    ["getRds", () => sdk.rds()],
+    ["setRdsSettings", () => sdk.setRdsSettings(0, {})],
+    ["setTrafficAnnouncement", () => sdk.setTrafficAnnouncement(true, { minutes: 5 })],
   ];
 }
 

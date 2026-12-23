@@ -337,6 +337,64 @@ class SynwaveClient:
             body["parameters"] = parameters
         return self._request("POST", "/api/v1" + path, body)["data"]
 
+    # The programme and RDS. None of these calls arms, enables, unmutes or mutes the transmitter; the server decides who may
+    # make each change.
+
+    def programme(self) -> dict:
+        """The programme in force and the next change."""
+        return self._data("/programme")
+
+    def timetable(self) -> dict:
+        """The timetable (`timetable`) and its `revision`."""
+        return self._data("/programme/timetable")
+
+    def preview_programme(self, days: int | None = None, start: str | None = None) -> dict:
+        """The changes that are coming in `days` (the server takes 7) from `start`, an ISO 8601 UTC time (now)."""
+        query = {}
+        if days is not None:
+            query["days"] = str(days)
+        if start is not None:
+            query["from"] = start
+        return self._data("/programme/preview" + ("?" + urlencode(query) if query else ""))
+
+    def set_timetable(self, base_revision: int, timetable: dict, reason: str | None = None,
+                      command_id: str | None = None) -> dict:
+        """Replace the whole timetable. STALE_REVISION when `base_revision` is not the one in force."""
+        return self._command("/programme/timetable", "programme.timetable", "programme", reason,
+                             {"base_revision": base_revision, "timetable": timetable}, command_id)
+
+    def override_programme(self, changes: dict, minutes: int | None = None, reason: str | None = None,
+                           command_id: str | None = None) -> dict:
+        """Override fields of the programme by hand, for `minutes` or until `release_programme()`."""
+        parameters: dict = {"changes": changes}
+        if minutes is not None:
+            parameters["minutes"] = minutes
+        return self._command("/programme/override", "programme.override", "programme", reason, parameters, command_id)
+
+    def release_programme(self, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Put the timetable back in force. INVALID_STATE when there is no override."""
+        return self._command("/programme/release", "programme.release", "programme", reason, None, command_id)
+
+    def rds(self) -> dict:
+        """The RDS settings, their revision and what would be on air."""
+        return self._data("/rds")
+
+    def set_rds_settings(self, base_revision: int, settings: dict, reason: str | None = None,
+                         command_id: str | None = None) -> dict:
+        """Replace all the RDS settings. STALE_REVISION when `base_revision` is not the one in force."""
+        return self._command("/rds/settings", "rds.settings", "rds", reason,
+                             {"base_revision": base_revision, "settings": settings}, command_id)
+
+    def set_traffic_announcement(self, on: bool, minutes: int | None = None, station: str | None = None,
+                                 reason: str | None = None, command_id: str | None = None) -> dict:
+        """Switch a traffic announcement on (for `minutes`) or off, of the own station or of the one whose PI is `station`."""
+        parameters: dict = {"on": on}
+        if minutes is not None:
+            parameters["minutes"] = minutes
+        if station is not None:
+            parameters["station"] = station
+        return self._command("/rds/traffic", "rds.traffic", "rds", reason, parameters, command_id)
+
     def inhibit_rf(self, reason: str | None = None, command_id: str | None = None) -> dict:
         """Ask to mute the RF output. It is only a request: `mute_status()` says whether it was confirmed.
 

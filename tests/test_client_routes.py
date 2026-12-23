@@ -159,6 +159,39 @@ class CommandsTest(Base):
         self.assertNotIn("/api/v1/system", [path for _, path, *_ in REQUESTS])
 
 
+class ProgrammeAndRdsTest(Base):
+    def test_the_readings_ask_their_route(self):
+        c = self.client
+        for call, path in ((c.programme, "programme"), (c.timetable, "programme/timetable"), (c.rds, "rds"),
+                           (c.preview_programme, "programme/preview"),
+                           (lambda: c.preview_programme(31, "2030-01-01T00:00:00Z"),
+                            "programme/preview?days=31&from=2030-01-01T00%3A00%3A00Z")):
+            call()
+            self.assertEqual(self.sent(), ("GET", "/api/v1/" + path, None))
+
+    def test_the_changes_send_their_parameters_and_only_the_ones_given(self):
+        c = self.client
+        cases = (
+            (lambda: c.set_timetable(2, {"events": []}), "programme/timetable", "programme.timetable",
+             "programme", {"base_revision": 2, "timetable": {"events": []}}),
+            (lambda: c.override_programme({"dls": "d"}), "programme/override", "programme.override",
+             "programme", {"changes": {"dls": "d"}}),
+            (lambda: c.override_programme({"dls": "d"}, 1), "programme/override", "programme.override",
+             "programme", {"changes": {"dls": "d"}, "minutes": 1}),
+            (lambda: c.release_programme(), "programme/release", "programme.release", "programme", None),
+            (lambda: c.set_rds_settings(0, {"enabled": False}), "rds/settings", "rds.settings", "rds",
+             {"base_revision": 0, "settings": {"enabled": False}}),
+            (lambda: c.set_traffic_announcement(False), "rds/traffic", "rds.traffic", "rds", {"on": False}),
+            (lambda: c.set_traffic_announcement(True, 5, "1234"), "rds/traffic", "rds.traffic", "rds",
+             {"on": True, "minutes": 5, "station": "1234"}),
+        )
+        for call, path, action, target, parameters in cases:
+            call()
+            method, sent, body = self.sent()
+            self.assertEqual((method, sent, body["action"], body["target"], body.get("parameters")),
+                             ("POST", "/api/v1/" + path, action, target, parameters))
+
+
 class RefusalsTest(Base):
     def refused(self, status, data):
         ANSWERS["/api/health"] = (status, data)

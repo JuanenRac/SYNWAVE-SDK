@@ -128,6 +128,15 @@ def calls(sdk):
         ("acknowledgeAlarm", lambda: sdk.acknowledge_alarm("alarm-1")),
         ("clearFault", lambda: sdk.clear_fault("alarm-1")),
         ("inhibitRf", lambda: sdk.inhibit_rf("test")),
+        ("getProgramme", lambda: sdk.programme()),
+        ("getTimetable", lambda: sdk.timetable()),
+        ("previewProgramme", lambda: sdk.preview_programme(3, "2030-01-01T00:00:00Z")),
+        ("setTimetable", lambda: sdk.set_timetable(0, {})),
+        ("overrideProgramme", lambda: sdk.override_programme({"radiotext": "x"}, 5)),
+        ("releaseProgramme", lambda: sdk.release_programme()),
+        ("getRds", lambda: sdk.rds()),
+        ("setRdsSettings", lambda: sdk.set_rds_settings(0, {})),
+        ("setTrafficAnnouncement", lambda: sdk.set_traffic_announcement(True, 5)),
     ]
 
 
