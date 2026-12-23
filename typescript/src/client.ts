@@ -173,6 +173,14 @@ export class SynwaveClient {
     return this.data("/audit/events");
   }
 
+  /**
+   * Whether the hash chain of the audit is whole (`intact`) and where it breaks (`broken_at`); it repairs nothing. The role
+   * of the token needs the audit permission.
+   */
+  verifyAuditTrail(): Promise<unknown> {
+    return this.data("/audit/verify");
+  }
+
   /** The transaction as the server holds it. */
   configTransaction(txnId: string): Promise<unknown> {
     return this.data(`/config-transactions/${encodeURIComponent(txnId)}`);
@@ -191,6 +199,62 @@ export class SynwaveClient {
     const txnId = options.txnId ?? "txn-" + crypto.randomUUID().replaceAll("-", "").slice(0, 16);
     return this.command("/config-transactions", "config.create", "config", options.reason,
       { txn_id: txnId, base_generation: base, settings }, options.commandId);
+  }
+
+  // The programme and RDS. None of these calls arms, enables, unmutes or mutes the transmitter; the server decides who may
+  // make each change.
+
+  /** The programme in force and the next change. */
+  programme(): Promise<unknown> {
+    return this.data("/programme");
+  }
+
+  /** The timetable (`timetable`) and its `revision`. */
+  timetable(): Promise<unknown> {
+    return this.data("/programme/timetable");
+  }
+
+  /** The changes that are coming in `days` (the server takes 7) from `from`, an ISO 8601 UTC time (now). */
+  previewProgramme(days?: number, from?: string): Promise<unknown> {
+    const query = new URLSearchParams();
+    if (days !== undefined) query.set("days", String(days));
+    if (from !== undefined) query.set("from", from);
+    const text = query.toString();
+    return this.data("/programme/preview" + (text === "" ? "" : "?" + text));
+  }
+
+  /** Replace the whole timetable. STALE_REVISION when `baseRevision` is not the one in force. */
+  setTimetable(baseRevision: number, timetable: object, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/programme/timetable", "programme.timetable", "programme", reason,
+      { base_revision: baseRevision, timetable }, commandId);
+  }
+
+  /** Override fields of the programme by hand, for `minutes` or until `releaseProgramme`. */
+  overrideProgramme(changes: object, minutes?: number, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/programme/override", "programme.override", "programme", reason,
+      { changes, ...(minutes === undefined ? {} : { minutes }) }, commandId);
+  }
+
+  /** Put the timetable back in force. INVALID_STATE when there is no override. */
+  releaseProgramme(reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/programme/release", "programme.release", "programme", reason, undefined, commandId);
+  }
+
+  /** The RDS settings, their revision and what would be on air. */
+  rds(): Promise<unknown> {
+    return this.data("/rds");
+  }
+
+  /** Replace all the RDS settings. STALE_REVISION when `baseRevision` is not the one in force. */
+  setRdsSettings(baseRevision: number, settings: object, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/rds/settings", "rds.settings", "rds", reason, { base_revision: baseRevision, settings }, commandId);
+  }
+
+  /** Switch a traffic announcement on (for `minutes`) or off, of the own station or of the one whose PI is `station`. */
+  setTrafficAnnouncement(on: boolean, options: { minutes?: number; station?: string; reason?: string; commandId?: string } = {}): Promise<unknown> {
+    const { minutes, station, reason, commandId } = options;
+    return this.command("/rds/traffic", "rds.traffic", "rds", reason,
+      { on, ...(minutes === undefined ? {} : { minutes }), ...(station === undefined ? {} : { station }) }, commandId);
   }
 
   private step(txnId: string, step: string, reason?: string, commandId?: string): Promise<unknown> {

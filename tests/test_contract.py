@@ -118,6 +118,7 @@ def calls(sdk):
         ("listEvents", lambda: sdk.events("boot-1", 7)),
         ("getOperation", lambda: sdk.operation("op-1")),
         ("listAuditEvents", lambda: sdk.audit_events()),
+        ("verifyAuditTrail", lambda: sdk.verify_audit_trail()),
         ("getConfigTransaction", lambda: sdk.config_transaction("txn-1")),
         ("createConfigTransaction", lambda: sdk.create_config_transaction({"rf.power": 1.0}, txn_id="txn-1")),
         ("stageConfigTransaction", lambda: sdk.stage_config_transaction("txn-1")),
@@ -128,6 +129,15 @@ def calls(sdk):
         ("acknowledgeAlarm", lambda: sdk.acknowledge_alarm("alarm-1")),
         ("clearFault", lambda: sdk.clear_fault("alarm-1")),
         ("inhibitRf", lambda: sdk.inhibit_rf("test")),
+        ("getProgramme", lambda: sdk.programme()),
+        ("getTimetable", lambda: sdk.timetable()),
+        ("previewProgramme", lambda: sdk.preview_programme(3, "2030-01-01T00:00:00Z")),
+        ("setTimetable", lambda: sdk.set_timetable(0, {})),
+        ("overrideProgramme", lambda: sdk.override_programme({"radiotext": "x"}, 5)),
+        ("releaseProgramme", lambda: sdk.release_programme()),
+        ("getRds", lambda: sdk.rds()),
+        ("setRdsSettings", lambda: sdk.set_rds_settings(0, {})),
+        ("setTrafficAnnouncement", lambda: sdk.set_traffic_announcement(True, 5)),
     ]
 
 

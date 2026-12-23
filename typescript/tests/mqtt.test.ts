@@ -43,6 +43,15 @@ test("status and the last will", async () => {
   assert.deepEqual(kinds(await feed(follower, "status", { ...ok, transmit: "armed" })), ["invalid"]);
 });
 
+test("the version of the contract", async () => {
+  const follower = new MqttFollower();
+  const ok = { service: "synwave-server", version: "0.0.3", status: "ok", transmit: "inhibited" };
+  const read = async (body: unknown) => (await feed(follower, "status", body))[0] as { kind: string; contract?: string | null };
+  assert.equal((await read(ok)).contract, null);
+  for (const contract of ["1.0", "1.7"]) assert.equal((await read({ ...ok, contract })).contract, contract);
+  for (const contract of ["2.0", "0.1", "1", "1.0.0", "", 1, null]) assert.equal((await read({ ...ok, contract })).kind, "invalid", String(contract));
+});
+
 test("events come once and in order", async () => {
   const follower = new MqttFollower();
   assert.deepEqual(kinds(await feed(follower, "events", event(4))), ["event"]);

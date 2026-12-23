@@ -121,6 +121,7 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["listEvents", () => sdk.events("boot-1", 7)],
     ["getOperation", () => sdk.operation("op-1")],
     ["listAuditEvents", () => sdk.auditEvents()],
+    ["verifyAuditTrail", () => sdk.verifyAuditTrail()],
     ["getConfigTransaction", () => sdk.configTransaction("txn-1")],
     ["createConfigTransaction", () => sdk.createConfigTransaction({ "rf.power": 1.0 }, { txnId: "txn-1" })],
     ["stageConfigTransaction", () => sdk.stageConfigTransaction("txn-1")],
@@ -131,6 +132,15 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["acknowledgeAlarm", () => sdk.acknowledgeAlarm("alarm-1")],
     ["clearFault", () => sdk.clearFault("alarm-1")],
     ["inhibitRf", () => sdk.inhibitRf("test")],
+    ["getProgramme", () => sdk.programme()],
+    ["getTimetable", () => sdk.timetable()],
+    ["previewProgramme", () => sdk.previewProgramme(3, "2030-01-01T00:00:00Z")],
+    ["setTimetable", () => sdk.setTimetable(0, {})],
+    ["overrideProgramme", () => sdk.overrideProgramme({ radiotext: "x" }, 5)],
+    ["releaseProgramme", () => sdk.releaseProgramme()],
+    ["getRds", () => sdk.rds()],
+    ["setRdsSettings", () => sdk.setRdsSettings(0, {})],
+    ["setTrafficAnnouncement", () => sdk.setTrafficAnnouncement(true, { minutes: 5 })],
   ];
 }
 

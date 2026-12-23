@@ -145,6 +145,25 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(raised.exception.status, 401)
         sdk.login(name, changed)
 
+    def test_the_programme_and_rds_change_and_nothing_transmits(self):
+        sdk = SynwaveClient(self.url)
+        sdk.login(*self.new_user("engineer"))
+        before = sdk.transmitter()
+        stored = sdk.timetable()
+        sdk.set_timetable(stored["revision"], stored["timetable"])
+        sdk.override_programme({"radiotext": "Test"}, minutes=5)
+        self.assertEqual(sdk.programme()["programme"]["radiotext"], "Test")
+        self.assertIsInstance(sdk.preview_programme(days=2), dict)
+        sdk.release_programme()
+        self.assertIsNone(sdk.programme()["override"])
+        rds = sdk.rds()
+        sdk.set_rds_settings(rds["revision"], {**rds["settings"], "enabled": True, "pi": "E123", "tp": True})
+        sdk.set_traffic_announcement(True, minutes=1)
+        sdk.set_traffic_announcement(False)
+        after = sdk.transmitter()
+        for key in ("rf_condition", "state"):
+            self.assertEqual(after.get(key), before.get(key), key)
+
     def test_the_second_factor(self):
         name, password = self.new_user("operator")
         sdk = SynwaveClient(self.url)

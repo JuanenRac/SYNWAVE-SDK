@@ -11,7 +11,9 @@ is ever published from here, and no item leads to transmission.
 
 `feed` returns a list of dictionaries with a `kind`:
 
-* `status`: the status of the server (`ok`, or `offline` from its last will). An `offline` means the server is gone.
+* `status`: the status of the server (`ok`, or `offline` from its last will) with `contract`, the version of the MQTT contract
+  it speaks (None from a server that does not say it). An `offline` means the server is gone. A status of another major version
+  is `invalid`: this reader cannot follow that server.
 * `event`: an event, once and in order; `replayed` is true when it was fetched after a jump in the sequence.
 * `gap`: events may have been lost, with `reason` `restarted` (another `boot_id`) or `events_lost`. Read the state again.
 * `alarms` and `telemetry`: the active alarms and the readings of one sampling.
@@ -20,6 +22,7 @@ is ever published from here, and no item leads to transmission.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 
 # Topic, quality of service and whether the server retains it, as in the contract. Only the status is retained: a retained
@@ -31,6 +34,9 @@ TOPICS: dict[str, tuple[str, int, bool]] = {
     "telemetry": ("synwave/server/telemetry", 0, False),
 }
 _BY_TOPIC = {topic: name for name, (topic, _qos, _retain) in TOPICS.items()}
+# Major version of the MQTT contract this reader follows; any minor version of it only adds to it.
+CONTRACT_MAJOR = 1
+_CONTRACT = re.compile(r"([0-9]+)\.[0-9]+")
 _EVENT_FIELDS = ("event_id", "event_type", "severity", "source", "timestamp_utc", "boot_id")
 
 
@@ -50,6 +56,10 @@ def _check(name: str, body: dict) -> str | None:
             return "status must be ok or offline"
         if body.get("transmit") != "inhibited":
             return "transmit must be inhibited"
+        if "contract" in body:
+            version = _CONTRACT.fullmatch(body["contract"]) if isinstance(body["contract"], str) else None
+            if version is None or int(version[1]) != CONTRACT_MAJOR:
+                return "this version of the MQTT contract is not supported"
         return _text(body.get("service"), "service") or _text(body.get("version"), "version")
     if name == "events":
         for field in _EVENT_FIELDS:
@@ -101,7 +111,7 @@ class MqttFollower:
         if problem is not None:
             return invalid(problem)
         if name == "status":
-            return [{"kind": "status", "status": body["status"], "service": body["service"], "version": body["version"]}]
+            return [{"kind": "status", "status": body["status"], "service": body["service"], "version": body["version"], "contract": body.get("contract")}]
         if name == "events":
             return self._event(body)
         if name == "alarms":
