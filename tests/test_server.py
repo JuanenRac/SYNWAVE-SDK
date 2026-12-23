@@ -194,6 +194,21 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(admin.system()["transmitter"]["transmit"], "inhibited")
         SynwaveClient(self.url).login(name, password)
 
+    def test_the_server_panel(self):
+        admin = self.admin()
+        self.assertFalse(admin.server_info()["restart_available"])
+        self.assertIsInstance(admin.server_logs()["entries"], list)
+        self.assertEqual(admin.diagnostics()["format"], "synwave-diagnostics/1")
+        # Restarting is off unless the server is set for it, confirmed or not.
+        self.refused("restart_disabled", admin.restart_server)
+        self.refused("restart_disabled", lambda: admin.restart_server(confirm=True))
+        name, password = self.new_user("viewer")
+        viewer = SynwaveClient(self.url)
+        viewer.login(name, password)
+        with self.assertRaises(ApiError) as raised:
+            viewer.server_logs()
+        self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
+
     def test_updates_by_package_and_from_github(self):
         admin = self.admin()
         self.assertTrue(admin.updates()["simulated"])
@@ -218,7 +233,10 @@ class ServerTest(unittest.TestCase):
         routes |= {(method.upper(), path) for method, path in re.findall(r'router\.(get|post)\("([^"]+)"', admin)}
         routes |= {(method.upper(), "/admin/update" + path.rstrip("/"))
                    for method, path in re.findall(r'\broute\("(get|post)", "([^"]+)"', update)}
-        self.assertGreaterEqual(len(routes), 18)
+        maintenance = (source / "maintenance.ts").read_text(encoding="utf-8")
+        routes |= {(method.upper(), "/admin/system" + path.rstrip("/"))
+                   for method, path in re.findall(r'\broute\("(get|post)", "([^"]+)"', maintenance)}
+        self.assertGreaterEqual(len(routes), 22)
 
         sent = []
 
@@ -238,6 +256,10 @@ class ServerTest(unittest.TestCase):
             sdk.setup_two_factor("p")
             sdk.confirm_two_factor("000000")
             sdk.stop_two_factor("p")
+            sdk.server_info()
+            sdk.server_logs()
+            sdk.diagnostics()
+            sdk.restart_server()
             sdk.users()
             sdk.create_user("n", "viewer", "p")
             sdk.change_user("n", disabled=True)

@@ -230,6 +230,22 @@ class SynwaveClient:
     def stop_two_factor(self, password: str) -> None:
         self._machine("POST", "/auth/two-factor/off", {"password": password})
 
+    def server_info(self) -> dict:
+        """Health, machine figures and `restart_available` of the server. Administrator only, as the three calls below."""
+        return self._machine("GET", "/admin/system")
+
+    def server_logs(self) -> dict:
+        """The last lines of the server (`entries`), oldest first."""
+        return self._machine("GET", "/admin/system/logs")
+
+    def diagnostics(self) -> dict:
+        """A file without secrets to hand to whoever helps."""
+        return self._machine("GET", "/admin/system/diagnostics")
+
+    def restart_server(self, confirm: bool = False) -> dict:
+        """End the server so that the service manager starts it again. Refused unless `confirm` is True and the server allows it."""
+        return self._machine("POST", "/admin/system/restart", {"confirm": confirm})
+
     def users(self) -> dict:
         """The users (`users`) and whether the server can keep them (`available`). Administrator only, as the calls below."""
         return self._machine("GET", "/admin/users")

@@ -92,6 +92,12 @@ test("accounts, the second factor, users, backup and updates against the server"
   await admin.deleteUser("maria", true);
   assert.equal(((await admin.users()) as { users: unknown[] }).users.length, 0);
 
+  // The server panel; restarting is off unless the server is set for it.
+  assert.equal(((await admin.serverInfo()) as { restart_available: boolean }).restart_available, false);
+  assert.ok(Array.isArray(((await admin.serverLogs()) as { entries: unknown[] }).entries));
+  assert.equal(((await admin.diagnostics()) as { format: string }).format, "synwave-diagnostics/1");
+  await assert.rejects(admin.restartServer(true), refused("restart_disabled"));
+
   // Both ways of updating are off unless they are switched on.
   const updates = (await admin.updates()) as { upload: boolean; github: boolean };
   assert.deepEqual([updates.upload, updates.github], [false, false]);
