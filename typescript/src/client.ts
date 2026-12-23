@@ -489,6 +489,21 @@ export class SynwaveClient {
     return this.machine("POST", "/admin/update/rollback", { component, confirm, confirmation }, { timeoutMs: SLOW_MS });
   }
 
+  /** The nodes of the unit, each with its status and fingerprint. Any role that reads. */
+  nodes(): Promise<unknown> {
+    return this.machine("GET", "/nodes");
+  }
+
+  /** Enrol the unit seen at that place; another fingerprint is refused, and so is a call without `confirm`. Administrator only. */
+  enrolNode(nodeId: string, fingerprint: string, confirm = false): Promise<unknown> {
+    return this.machine("POST", `/nodes/${encodeURIComponent(nodeId)}/enrol`, { fingerprint, confirm });
+  }
+
+  /** Take a node off the enrolled ones. Administrator only; refused without `confirm`. */
+  removeNode(nodeId: string, confirm = false): Promise<unknown> {
+    return this.machine("POST", `/nodes/${encodeURIComponent(nodeId)}/delete`, { confirm });
+  }
+
   private async machine(method: string, path: string, body?: unknown, options?: RequestOptions): Promise<unknown> {
     return ((await this.request(method, "/api" + path, body, options)) as { data: unknown }).data;
   }

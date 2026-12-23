@@ -8,6 +8,10 @@ All notable changes to this project are documented here.
 
 - README screenshot of the health and state examples taken again against the current server.
 
+### Added
+
+- `nodes`, `enrol_node` and `remove_node` (Python) and `nodes`, `enrolNode` and `removeNode` (TypeScript) read the nodes of the unit and enrol or remove one with `confirm`. They need a SYNWAVE-SERVER that has the routes. None of them touches the transmitter.
+
 ## [0.0.3] - Node calls in the clients and the input model
 
 ### Added

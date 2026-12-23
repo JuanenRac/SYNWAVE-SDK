@@ -11,9 +11,10 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `audit_events`, `verify_audit_trail`, `audit_export` | `auditEvents`, `verifyAuditTrail`, `auditExport` | a role with the audit permission |
 | `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |
 | `server_info`, `server_logs`, `diagnostics`, `restart_server` | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | administrator |
+| `nodes`, `enrol_node`, `remove_node` | `nodes`, `enrolNode`, `removeNode` | any role reads; administrator enrols and removes |
 | `updates`, `check_github_update`, `upload_update`, `install_update`, `cancel_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `cancelUpdate`, `rollbackUpdate` | administrator, service |
 
-`login` keeps the session token in memory and every later call uses it. A refusal is an `ApiError`; `reason` says why (`code_required`, `bad_code`, `confirmation_missing`, `disabled` and so on). Deleting a user, restoring, installing and going back need `confirm` set to true by the caller.
+`login` keeps the session token in memory and every later call uses it. A refusal is an `ApiError`; `reason` says why (`code_required`, `bad_code`, `confirmation_missing`, `disabled` and so on). Deleting a user, enrolling or removing a node, restoring, installing and going back need `confirm` set to true by the caller.
 
 The request to mute is read with `mute_status` / `muteStatus`; only `CONFIRMED` means silent.
 
