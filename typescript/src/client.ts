@@ -5,6 +5,10 @@
 // =============================================================================
 // There is no call that arms or starts a transmission: the API has no such route.
 import { followEvents, type FollowItem, type FollowOptions } from "./events.ts";
+import type { Role } from "./shared.ts";
+
+// The lists of states, codes and permissions of SYNWAVE-CORE.
+export * from "./shared.ts";
 
 export class ApiError extends Error {
   constructor(
@@ -51,7 +55,6 @@ export function muteStatus(source: unknown): MuteStatus {
   return status === "REQUESTED" || status === "CONFIRMED" || status === "UNCONFIRMED" ? status : "UNKNOWN";
 }
 
-export type Role = "viewer" | "operator" | "engineer" | "service" | "administrator";
 export type Component = "server" | "studio";
 
 export interface Session {
