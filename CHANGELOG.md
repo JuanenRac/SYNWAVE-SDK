@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `audit_export` (Python) and `auditExport` (TypeScript) fetch the audit as a JSONL file with its final hash and signature. They need a SYNWAVE-SERVER that has the route.
 - `verify_audit_trail` (Python) and `verifyAuditTrail` (TypeScript) ask whether the hash chain of the audit is whole and where it breaks. They need a SYNWAVE-SERVER that has the route.
 - The MQTT readers give the version of the MQTT contract with the status (`contract`; none from a server that does not send it) and report a status of another major version as `invalid`. How to connect to a protected broker is described in `docs/INSTALL.md`.
 - Python and TypeScript clients cover the programme timetable and RDS: the programme in force, the timetable, its preview, replacing it, the manual override and its release, the RDS settings and the traffic announcement (`docs/PROGRAMME.md`). None of them arms, enables, unmutes or mutes the transmitter; the server checks the permission of each change.

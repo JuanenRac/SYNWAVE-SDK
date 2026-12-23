@@ -174,6 +174,14 @@ export class SynwaveClient {
   }
 
   /**
+   * The audit as a JSONL file (`jsonl`) with its newest hash, the SHA-256 of the file and, when the unit has a signing
+   * key, an Ed25519 signature. The export is written to the audit. The token needs the audit permission.
+   */
+  auditExport(): Promise<unknown> {
+    return this.data("/audit/export");
+  }
+
+  /**
    * Whether the hash chain of the audit is whole (`intact`) and where it breaks (`broken_at`); it repairs nothing. The role
    * of the token needs the audit permission.
    */
