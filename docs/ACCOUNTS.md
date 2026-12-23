@@ -11,7 +11,7 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `audit_events` | `auditEvents` | a role with the audit permission |
 | `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |
 | `server_info`, `server_logs`, `diagnostics`, `restart_server` | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | administrator |
-| `updates`, `check_github_update`, `upload_update`, `install_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `rollbackUpdate` | administrator |
+| `updates`, `check_github_update`, `upload_update`, `install_update`, `cancel_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `cancelUpdate`, `rollbackUpdate` | administrator, service |
 
 `login` keeps the session token in memory and every later call uses it. A refusal is an `ApiError`; `reason` says why (`code_required`, `bad_code`, `confirmation_missing`, `disabled` and so on). Deleting a user, restoring, installing and going back need `confirm` set to true by the caller.
 
