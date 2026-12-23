@@ -14,6 +14,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- README (eight languages) brought up to date from the shared sources: what is here today and the features row of the status table now say what is in the repository.
 - Installing an update or going back takes the two steps the server asks for: the first call answers an identifier (`confirmation_id`, `confirmationId`) and the second gives the order with it. Code that made one call has to make both. `install_update` also takes a time for later, and `cancel_update` / `cancelUpdate` takes it back.
 
 ### Added

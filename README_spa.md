@@ -62,7 +62,7 @@ Solo usan lo que publica SYNWAVE-SERVER, con los contratos de SYNWAVE-CORE. Prim
 
 ## 🔧 Qué hay hoy
 
-Un cliente Python y otro TypeScript con token: salud, información, quién eres, lecturas, alarmas y eventos, transacciones de configuración, un seguidor del WebSocket de eventos que se reconecta sin perder eventos, y las órdenes de silenciar la RF, reconocer una alarma y borrar un fallo. Los rechazos del servidor llegan como errores con su código. Ninguna llamada arma ni transmite. Con pruebas. Los dos clientes leen además el estado de una petición de silencio: pedida, confirmada, sin confirmar o desconocida.
+Un cliente Python y otro TypeScript con token: salud, información, quién eres, lecturas, alarmas y eventos, transacciones de configuración, un seguidor del WebSocket de eventos que se reconecta sin perder eventos, y las órdenes de silenciar la RF, reconocer una alarma y borrar un fallo. Los rechazos del servidor llegan como errores con su código. Ninguna llamada arma ni transmite. Con pruebas. Los dos clientes leen además el estado de una petición de silencio: pedida, confirmada, sin confirmar o desconocida. Cubren además el inicio de sesión, los usuarios, los códigos de un solo uso, las copias de seguridad, las actualizaciones (con sus dos pasos de confirmación) y el panel del servidor.
 
 ## 📸 Capturas de pantalla
 
@@ -85,7 +85,7 @@ Salida real de los comandos que se ven, dibujada como imagen por `tools/screensh
 | Elemento | Estado |
 |---|---|
 | Esqueleto, pruebas y CI | 🟡 |
-| Funciones | 💡 |
+| Funciones | 🟡 |
 | Validación en hardware real | 🔴 |
 
 🟡 empezado, 💡 previsto, 🔴 sin hacer.
