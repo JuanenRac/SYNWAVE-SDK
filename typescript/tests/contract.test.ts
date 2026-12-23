@@ -142,6 +142,17 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["getRds", () => sdk.rds()],
     ["setRdsSettings", () => sdk.setRdsSettings(0, {})],
     ["setTrafficAnnouncement", () => sdk.setTrafficAnnouncement(true, { minutes: 5 })],
+    ["listPrograms", () => sdk.programs()],
+    ["getProgram", () => sdk.program("fm1")],
+    ["setPrograms", () => sdk.setPrograms(0, [])],
+    ["selectProgramSource", () => sdk.selectProgramSource("fm1", "auto")],
+    ["getEmergencyFile", () => sdk.emergencyFile("fm1")],
+    ["setEmergencyFile", () => sdk.setEmergencyFile("fm1", null)],
+    ["listStreams", () => sdk.streams()],
+    ["setStreams", () => sdk.setStreams(0, [])],
+    ["listInputModules", () => sdk.inputModules()],
+    ["authorizeInputModule", () => sdk.authorizeInputModule("module-1", "f")],
+    ["revokeInputModule", () => sdk.revokeInputModule("module-1")],
   ];
 }
 

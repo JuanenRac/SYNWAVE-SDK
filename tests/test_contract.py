@@ -139,6 +139,17 @@ def calls(sdk):
         ("getRds", lambda: sdk.rds()),
         ("setRdsSettings", lambda: sdk.set_rds_settings(0, {})),
         ("setTrafficAnnouncement", lambda: sdk.set_traffic_announcement(True, 5)),
+        ("listPrograms", lambda: sdk.programs()),
+        ("getProgram", lambda: sdk.program("fm1")),
+        ("setPrograms", lambda: sdk.set_programs(0, [])),
+        ("selectProgramSource", lambda: sdk.select_program_source("fm1", "auto")),
+        ("getEmergencyFile", lambda: sdk.emergency_file("fm1")),
+        ("setEmergencyFile", lambda: sdk.set_emergency_file("fm1", None)),
+        ("listStreams", lambda: sdk.streams()),
+        ("setStreams", lambda: sdk.set_streams(0, [])),
+        ("listInputModules", lambda: sdk.input_modules()),
+        ("authorizeInputModule", lambda: sdk.authorize_input_module("module-1", "f")),
+        ("revokeInputModule", lambda: sdk.revoke_input_module("module-1")),
     ]
 
 
