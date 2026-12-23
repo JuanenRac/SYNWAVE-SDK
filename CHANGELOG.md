@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- README screenshot of the health and state examples taken again against the current server.
+
 ## [0.0.3] - Node calls in the clients and the input model
 
 ### Added
