@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- The lists of states, error codes, roles and permissions of SYNWAVE-CORE in both clients (`synwave_sdk.shared`; exported by the TypeScript client), copied from its generated files with `tools/sync_contracts.py`. The `Role` type of the TypeScript client is now that list and includes `auditor`.
 - Python and TypeScript clients cover programs, their source and emergency file, content streams and input modules. They need a SYNWAVE-SERVER that has the routes. None of them touches the transmitter.
 - `audit_export` (Python) and `auditExport` (TypeScript) fetch the audit as a JSONL file with its final hash and signature. They need a SYNWAVE-SERVER that has the route.
 - `verify_audit_trail` (Python) and `verifyAuditTrail` (TypeScript) ask whether the hash chain of the audit is whole and where it breaks. They need a SYNWAVE-SERVER that has the route.
