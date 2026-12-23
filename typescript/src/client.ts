@@ -265,6 +265,60 @@ export class SynwaveClient {
       { on, ...(minutes === undefined ? {} : { minutes }), ...(station === undefined ? {} : { station }) }, commandId);
   }
 
+  // Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
+
+  /** The FM stations and DAB ensembles, with the source the rules choose for each. */
+  programs(): Promise<unknown> {
+    return this.data("/programs");
+  }
+
+  program(programId: string): Promise<unknown> {
+    return this.data(`/programs/${encodeURIComponent(programId)}`);
+  }
+
+  /** Replace all the programs, built on `baseRevision`. */
+  setPrograms(baseRevision: number, programs: object[], reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/programs", "programs.replace", "programs", reason, { base_revision: baseRevision, programs }, commandId);
+  }
+
+  selectProgramSource(programId: string, source: "auto" | "primary" | "backup" | "emergency", reason?: string,
+    commandId?: string): Promise<unknown> {
+    return this.command(`/programs/${encodeURIComponent(programId)}/source`, "programs.source", programId, reason, { source }, commandId);
+  }
+
+  emergencyFile(programId: string): Promise<unknown> {
+    return this.data(`/programs/${encodeURIComponent(programId)}/emergency-file`);
+  }
+
+  /** Register the description of the emergency file, or forget it with null. No audio is uploaded. */
+  setEmergencyFile(programId: string, file: object | null, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command(`/programs/${encodeURIComponent(programId)}/emergency-file`, "programs.emergency", programId, reason,
+      { file }, commandId);
+  }
+
+  streams(): Promise<unknown> {
+    return this.data("/streams");
+  }
+
+  /** Replace all the content streams, built on `baseRevision`. */
+  setStreams(baseRevision: number, streams: object[], reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/streams", "streams.replace", "streams", reason, { base_revision: baseRevision, streams }, commandId);
+  }
+
+  inputModules(): Promise<unknown> {
+    return this.data("/input-modules");
+  }
+
+  /** Trust a module; `fingerprint` is the one that was seen. */
+  authorizeInputModule(moduleId: string, fingerprint: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command(`/input-modules/${encodeURIComponent(moduleId)}/authorize`, "modules.authorize", moduleId, reason,
+      { fingerprint }, commandId);
+  }
+
+  revokeInputModule(moduleId: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command(`/input-modules/${encodeURIComponent(moduleId)}/revoke`, "modules.revoke", moduleId, reason, undefined, commandId);
+  }
+
   private step(txnId: string, step: string, reason?: string, commandId?: string): Promise<unknown> {
     return this.command(`/config-transactions/${encodeURIComponent(txnId)}/${step}`, `config.${step}`, txnId, reason, undefined, commandId);
   }

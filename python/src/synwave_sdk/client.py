@@ -405,6 +405,58 @@ class SynwaveClient:
             parameters["station"] = station
         return self._command("/rds/traffic", "rds.traffic", "rds", reason, parameters, command_id)
 
+    # Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
+
+    def programs(self) -> dict:
+        """The FM stations and DAB ensembles, with the source the rules choose for each."""
+        return self._data("/programs")
+
+    def program(self, program_id: str) -> dict:
+        return self._data(f"/programs/{quote(program_id, safe='')}")
+
+    def set_programs(self, base_revision: int, programs: list, reason: str | None = None,
+                     command_id: str | None = None) -> dict:
+        """Replace all the programs. STALE_REVISION when `base_revision` is not the one in force."""
+        return self._command("/programs", "programs.replace", "programs", reason,
+                             {"base_revision": base_revision, "programs": programs}, command_id)
+
+    def select_program_source(self, program_id: str, source: str, reason: str | None = None,
+                              command_id: str | None = None) -> dict:
+        """Choose `auto`, `primary`, `backup` or `emergency`."""
+        return self._command(f"/programs/{quote(program_id, safe='')}/source", "programs.source", program_id, reason,
+                             {"source": source}, command_id)
+
+    def emergency_file(self, program_id: str) -> dict:
+        return self._data(f"/programs/{quote(program_id, safe='')}/emergency-file")
+
+    def set_emergency_file(self, program_id: str, file: dict | None, reason: str | None = None,
+                           command_id: str | None = None) -> dict:
+        """Register the description of the emergency file, or forget it with None. No audio is uploaded."""
+        return self._command(f"/programs/{quote(program_id, safe='')}/emergency-file", "programs.emergency", program_id,
+                             reason, {"file": file}, command_id)
+
+    def streams(self) -> dict:
+        return self._data("/streams")
+
+    def set_streams(self, base_revision: int, streams: list, reason: str | None = None,
+                    command_id: str | None = None) -> dict:
+        """Replace all the content streams. STALE_REVISION when `base_revision` is not the one in force."""
+        return self._command("/streams", "streams.replace", "streams", reason,
+                             {"base_revision": base_revision, "streams": streams}, command_id)
+
+    def input_modules(self) -> dict:
+        return self._data("/input-modules")
+
+    def authorize_input_module(self, module_id: str, fingerprint: str, reason: str | None = None,
+                               command_id: str | None = None) -> dict:
+        """Trust a module; `fingerprint` is the one that was seen."""
+        return self._command(f"/input-modules/{quote(module_id, safe='')}/authorize", "modules.authorize", module_id,
+                             reason, {"fingerprint": fingerprint}, command_id)
+
+    def revoke_input_module(self, module_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        return self._command(f"/input-modules/{quote(module_id, safe='')}/revoke", "modules.revoke", module_id, reason,
+                             None, command_id)
+
     def inhibit_rf(self, reason: str | None = None, command_id: str | None = None) -> dict:
         """Ask to mute the RF output. It is only a request: `mute_status()` says whether it was confirmed.
 
