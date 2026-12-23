@@ -121,6 +121,7 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["listEvents", () => sdk.events("boot-1", 7)],
     ["getOperation", () => sdk.operation("op-1")],
     ["listAuditEvents", () => sdk.auditEvents()],
+    ["verifyAuditTrail", () => sdk.verifyAuditTrail()],
     ["getConfigTransaction", () => sdk.configTransaction("txn-1")],
     ["createConfigTransaction", () => sdk.createConfigTransaction({ "rf.power": 1.0 }, { txnId: "txn-1" })],
     ["stageConfigTransaction", () => sdk.stageConfigTransaction("txn-1")],

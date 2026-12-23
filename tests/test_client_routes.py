@@ -64,6 +64,7 @@ class RoutesTest(Base):
         for call, path in ((c.capabilities, "capabilities"), (c.transmitter, "transmitter"), (c.telemetry, "telemetry"),
                            (c.alarms, "alarms"), (c.configs, "configs"), (c.system, "system"),
                            (c.audit_events, "audit/events"), (c.events, "events"),
+                           (c.verify_audit_trail, "audit/verify"),
                            (lambda: c.events("b 1", 0), "events?boot_id=b+1&sequence=0"),
                            (lambda: c.operation("a/b"), "operations/a%2Fb"),
                            (lambda: c.config_transaction("t?1"), "config-transactions/t%3F1")):

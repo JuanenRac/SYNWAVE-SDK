@@ -153,6 +153,11 @@ class SynwaveClient:
         """The audit trail of commands, oldest first (`["entries"]`). The role of the token needs the audit permission."""
         return self._data("/audit/events")
 
+    def verify_audit_trail(self) -> dict:
+        """Whether the hash chain of the audit is whole (`["intact"]`) and where it breaks (`["broken_at"]`); it repairs
+        nothing. The role of the token needs the audit permission."""
+        return self._data("/audit/verify")
+
     def config_transaction(self, txn_id: str) -> dict:
         """The transaction as the server holds it."""
         return self._data(f"/config-transactions/{quote(txn_id, safe='')}")

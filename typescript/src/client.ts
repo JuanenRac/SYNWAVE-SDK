@@ -173,6 +173,14 @@ export class SynwaveClient {
     return this.data("/audit/events");
   }
 
+  /**
+   * Whether the hash chain of the audit is whole (`intact`) and where it breaks (`broken_at`); it repairs nothing. The role
+   * of the token needs the audit permission.
+   */
+  verifyAuditTrail(): Promise<unknown> {
+    return this.data("/audit/verify");
+  }
+
   /** The transaction as the server holds it. */
   configTransaction(txnId: string): Promise<unknown> {
     return this.data(`/config-transactions/${encodeURIComponent(txnId)}`);
