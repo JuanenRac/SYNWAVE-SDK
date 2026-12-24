@@ -151,6 +151,19 @@ export class SynwaveClient {
     return this.data("/transmitter");
   }
 
+  /** The stored ceiling of the output level; `level_dbm` is null while none was set. Simulation. */
+  levelCeiling(): Promise<unknown> {
+    return this.data("/transmitter/level-ceiling");
+  }
+
+  /**
+   * Lower or raise the ceiling of the output level, only with the RF off. Raising it, or setting the first one, needs the
+   * permission `level_ceiling` and `confirm` true after the person confirmed it.
+   */
+  setLevelCeiling(levelDbm: number, confirm = false, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/transmitter/level-ceiling", "ceiling.set", "transmitter", reason, { level_dbm: levelDbm, confirm }, commandId);
+  }
+
   telemetry(): Promise<unknown> {
     return this.data("/telemetry");
   }

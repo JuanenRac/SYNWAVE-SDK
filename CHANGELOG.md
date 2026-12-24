@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients: read and set the stored ceiling of the output level (`level_ceiling()` / `set_level_ceiling()`, `levelCeiling()` / `setLevelCeiling()`); shared lists with the permission `level_ceiling`.
+
 - Both clients renew the time without a time reference (`renew_holdover`/`renewHoldover`): an order of a person, FM only, with a confirmation. It arms and starts nothing.
 
 ## [0.0.4] - Clients for the new server routes
