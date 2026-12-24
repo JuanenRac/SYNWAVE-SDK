@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnologia | Python 3.11+, TypeScript |
 | Destino | Programas de terceiros |
 | Licença | GPL-3.0-or-later |
-| Testes | 209 (`unittest`, `node --test`) |
+| Testes | 214 (`unittest`, `node --test`) |
 
 ## 📡 O que é
 
@@ -63,7 +63,7 @@ Só usam o que o SYNWAVE-SERVER publica, com os contratos do SYNWAVE-CORE. Prime
 
 ## 🔧 O que existe hoje
 
-Um cliente Python e um TypeScript com token: saúde, informação, quem és, leituras, alarmes e eventos, transações de configuração, um seguidor do WebSocket de eventos que se religa sem perder eventos, e as ordens para silenciar a RF, reconhecer um alarme e apagar uma falha. As recusas do servidor chegam como erros com o seu código. Nenhuma chamada arma ou transmite. Com testes. Os dois clientes leem ainda o estado de um pedido de silêncio: pedido, confirmado, não confirmado ou desconhecido. Abrangem também o início de sessão, os utilizadores, os códigos de uso único, as cópias de segurança, as atualizações (com os seus dois passos de confirmação) e o painel do servidor. Ambos leem também os instantâneos de FM e DAB e o catálogo de grandezas, consultam e exportam o histórico das leituras, leem, alteram e revertem as definições, listam e terminam sessões, leem, registam e removem nós, leem o analisador de RF através do servidor (níveis relativos e não calibrados) e leem os canais de aviso e colocam em fila um aviso de teste. As leituras do servidor são simuladas e estão assinaladas como tal.
+Um cliente Python e um TypeScript com token: saúde, informação, quem és, leituras, alarmes e eventos, transações de configuração, um seguidor do WebSocket de eventos que se religa sem perder eventos, e as ordens para silenciar a RF, reconhecer um alarme e apagar uma falha. As recusas do servidor chegam como erros com o seu código. Nenhuma chamada arma ou transmite. Com testes. Os dois clientes leem ainda o estado de um pedido de silêncio: pedido, confirmado, não confirmado ou desconhecido. Abrangem também o início de sessão, os utilizadores, os códigos de uso único, as cópias de segurança, as atualizações (com os seus dois passos de confirmação) e o painel do servidor. Ambos leem também os instantâneos de FM e DAB e o catálogo de grandezas, consultam e exportam o histórico das leituras, leem, alteram e revertem as definições, listam e terminam sessões, leem, registam e removem nós, leem o analisador de RF através do servidor (níveis relativos e não calibrados) e leem os canais de aviso e colocam em fila um aviso de teste. As leituras do servidor são simuladas e estão assinaladas como tal. Ambos tratam ainda as fontes de dados dos textos RDS e o horário do nível de saída (apenas simulação).
 
 ## 📸 Capturas de ecrã
 

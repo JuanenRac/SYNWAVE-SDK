@@ -365,7 +365,7 @@ class SynwaveClient:
         body = {"user": user, "password": password}
         if code is not None:
             body["code"] = code
-        data = self._machine("POST", "/auth/login", body)
+        data = self._machine("POST", "/auth/login", body, timeout=self._keyed())
         self._token, self._actor = data["token"], None
         return data
 
@@ -379,7 +379,7 @@ class SynwaveClient:
 
         The server refuses a new PIN with `reason` = `panel_pin_off` unless it is set to accept PINs.
         """
-        self._machine("POST", "/auth/pin", {"password": password, "pin": pin})
+        self._machine("POST", "/auth/pin", {"password": password, "pin": pin}, timeout=self._keyed())
 
     def pin_login(self, user: str, pin: str) -> dict:
         """A short session for a person at the screen of the equipment, asked with the token of the screen (this client).
@@ -388,7 +388,7 @@ class SynwaveClient:
         The session reaches `/api/v1`, `pin_touch()` and `logout()` only and never administers. It arms and transmits only
         where the server is set to allow that from the screen (`arm` of `panel()`).
         """
-        return self._machine("POST", "/auth/pin-login", {"user": user, "pin": pin})
+        return self._machine("POST", "/auth/pin-login", {"user": user, "pin": pin}, timeout=self._keyed())
 
     def panel(self) -> dict:
         """What the screen of the equipment needs before anybody signs in: `pin` (PIN sign in is on), `arm` (such a session
@@ -405,25 +405,25 @@ class SynwaveClient:
         return self._machine("GET", "/auth/account")
 
     def change_password(self, current: str, password: str) -> None:
-        self._machine("POST", "/auth/password", {"current": current, "password": password})
+        self._machine("POST", "/auth/password", {"current": current, "password": password}, timeout=self._keyed())
 
     def setup_two_factor(self, password: str) -> dict:
         """A new secret (`secret`, `uri`) for an authenticator application; it counts after `confirm_two_factor()`."""
-        return self._machine("POST", "/auth/two-factor/start", {"password": password})
+        return self._machine("POST", "/auth/two-factor/start", {"password": password}, timeout=self._keyed())
 
     def confirm_two_factor(self, code: str) -> dict:
         """Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again."""
-        return self._machine("POST", "/auth/two-factor/confirm", {"code": code})
+        return self._machine("POST", "/auth/two-factor/confirm", {"code": code}, timeout=self._keyed())
 
     def renew_recovery_codes(self, password: str) -> dict:
         """Other recovery codes (`recovery_codes`), shown only now; the old ones stop working. Needs the second factor on.
 
         A recovery code is given to `login()` as `code` when the application of the codes is not at hand, once each.
         """
-        return self._machine("POST", "/auth/two-factor/recovery", {"password": password})
+        return self._machine("POST", "/auth/two-factor/recovery", {"password": password}, timeout=self._keyed())
 
     def stop_two_factor(self, password: str) -> None:
-        self._machine("POST", "/auth/two-factor/off", {"password": password})
+        self._machine("POST", "/auth/two-factor/off", {"password": password}, timeout=self._keyed())
 
     def sessions(self) -> dict:
         """The open sessions of the signed in user (`sessions`); `current` marks the one of this client."""
@@ -470,13 +470,13 @@ class SynwaveClient:
         return self._machine("GET", "/admin/users")
 
     def create_user(self, name: str, role: str, password: str) -> dict:
-        return self._machine("POST", "/admin/users", {"name": name, "role": role, "password": password})
+        return self._machine("POST", "/admin/users", {"name": name, "role": role, "password": password}, timeout=self._keyed())
 
     def change_user(self, name: str, *, role: str | None = None, disabled: bool | None = None,
                     password: str | None = None, reset_two_factor: bool | None = None) -> dict:
         changes = {"role": role, "disabled": disabled, "password": password, "reset_two_factor": reset_two_factor}
         body = {key: value for key, value in changes.items() if value is not None}
-        return self._machine("POST", f"/admin/users/{quote(name, safe='')}", body)
+        return self._machine("POST", f"/admin/users/{quote(name, safe='')}", body, timeout=self._keyed())
 
     def delete_user(self, name: str, confirm: bool = False) -> dict:
         """The server refuses unless `confirm` is True."""
@@ -552,6 +552,11 @@ class SynwaveClient:
     def _slow(self) -> float:
         """The time allowed to the calls that move a whole package or derive a key."""
         return max(self.timeout, 120.0)
+
+    def _keyed(self) -> float:
+        """The time allowed to the calls that send a password or a PIN: the server derives a key from it, which takes long on a
+        small or busy computer."""
+        return max(self.timeout, 30.0)
 
     def _command(self, path: str, action: str, target: str, reason: str | None = None,
                  parameters: dict | None = None, command_id: str | None = None) -> dict:
@@ -646,6 +651,33 @@ class SynwaveClient:
         if station is not None:
             parameters["station"] = station
         return self._command("/rds/traffic", "rds.traffic", "rds", reason, parameters, command_id)
+
+    # The data sources of the RDS texts and the output level timetable: routes of the server, not under /api/v1.
+
+    def rds_sources(self) -> dict:
+        """The data sources (`sources`, with the state of each), their `revision` and the `types` the server takes."""
+        return self._machine("GET", "/rds/sources")
+
+    def set_rds_sources(self, base_revision: int, sources: list) -> dict:
+        """Replace all the data sources (at most 8); `configure`. STALE_REVISION when `base_revision` is not the one in force.
+        An empty `password` keeps the stored one while the address is the same."""
+        return self._machine("POST", "/rds/sources", {"base_revision": base_revision, "sources": sources})
+
+    def test_rds_source(self, source: dict) -> dict:
+        """Read one source once without saving it; `configure`. The answer says `ok`, `error` and `shown`."""
+        return self._machine("POST", "/rds/sources/test", {"source": source})
+
+    def power_timetable(self) -> dict:
+        """The output level timetable, its `revision`, the limit and the level in force. Simulation: see `simulated`."""
+        return self._machine("GET", "/power/timetable")
+
+    def set_power_timetable(self, base_revision: int, timetable: dict) -> dict:
+        """Replace the whole timetable; `configure`. It only ever lowers the level and switches no RF on."""
+        return self._machine("POST", "/power/timetable", {"base_revision": base_revision, "timetable": timetable})
+
+    def set_power_limit(self, base_revision: int, max_level_db: float | None) -> dict:
+        """The licensed limit of the output level (-60 to 0 dB, or None for none); permission `level_ceiling`."""
+        return self._machine("POST", "/power/limit", {"base_revision": base_revision, "max_level_db": max_level_db})
 
     # Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
 

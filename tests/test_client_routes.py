@@ -4,9 +4,11 @@
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """What every call of the Python client sends, and what it does with refused and cut answers, against a local stand-in."""
+import io
 import json
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from synwave_sdk.client import ApiError, SynwaveClient
@@ -134,6 +136,25 @@ class RoutesTest(Base):
         self.assertIsNone(REQUESTS[-1][3]["Authorization"])
 
 
+class KeyDerivationTimeTest(unittest.TestCase):
+    """The calls that make the server derive a key get more time than the others."""
+
+    def test_a_password_call_waits_longer_than_a_reading(self):
+        waited = []
+
+        def record(request, timeout=None):
+            waited.append(timeout)
+            return io.BytesIO(json.dumps({"data": {"token": "x"}}).encode())
+
+        client = SynwaveClient("http://127.0.0.1:1", token="t")
+        with mock.patch("synwave_sdk.client.urlopen", record):
+            client.login("maria", "secret")
+            client.create_user("ana", "viewer", "secret")
+            client.account()
+            SynwaveClient("http://127.0.0.1:1", timeout=60.0).pin_login("maria", "1234")
+        self.assertEqual(waited, [30.0, 30.0, 5.0, 60.0])
+
+
 class CommandsTest(Base):
     def test_every_command_names_its_action_and_target(self):
         c = self.client
@@ -171,6 +192,21 @@ class CommandsTest(Base):
 
 
 class ProgrammeAndRdsTest(Base):
+    def test_the_sources_and_the_level_timetable_ask_their_route(self):
+        c = self.client
+        cases = (
+            (c.rds_sources, "GET", "rds/sources", None),
+            (lambda: c.set_rds_sources(1, []), "POST", "rds/sources", {"base_revision": 1, "sources": []}),
+            (lambda: c.test_rds_source({"id": "a"}), "POST", "rds/sources/test", {"source": {"id": "a"}}),
+            (c.power_timetable, "GET", "power/timetable", None),
+            (lambda: c.set_power_timetable(2, {"enabled": False}), "POST", "power/timetable",
+             {"base_revision": 2, "timetable": {"enabled": False}}),
+            (lambda: c.set_power_limit(3, None), "POST", "power/limit", {"base_revision": 3, "max_level_db": None}),
+        )
+        for call, method, path, body in cases:
+            call()
+            self.assertEqual(self.sent(), (method, "/api/" + path, body), path)
+
     def test_the_readings_ask_their_route(self):
         c = self.client
         for call, path in ((c.programme, "programme"), (c.timetable, "programme/timetable"), (c.rds, "rds"),
