@@ -241,8 +241,12 @@ export class SynwaveClient {
     return this.data("/analyzer/spectrum");
   }
 
-  analyzerWaterfall(): Promise<unknown> {
-    return this.data("/analyzer/waterfall");
+  /** `rows` (1 to 600) keeps only the newest rows and `cols` (1 to 16384) reduces each row, keeping its peaks. */
+  analyzerWaterfall(options: { rows?: number; cols?: number } = {}): Promise<unknown> {
+    const query = new URLSearchParams();
+    for (const [name, value] of Object.entries(options)) if (value !== undefined) query.set(name, String(value));
+    const text = query.toString();
+    return this.data("/analyzer/waterfall" + (text === "" ? "" : "?" + text));
   }
 
   /** FM figures of the analyzer: deviation, pilot, composite spectrum and RDS. */
