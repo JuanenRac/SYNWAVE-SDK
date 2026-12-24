@@ -15,6 +15,10 @@ All notable changes to this project are documented here.
 
 - Both clients renew the time without a time reference (`renew_holdover`/`renewHoldover`): an order of a person, FM only, with a confirmation. It arms and starts nothing.
 
+### Changed
+
+- Project manifest: `evidence` is now `simulator`, from `tests/test_server.py` (the client against SYNWAVE-SERVER with its simulated subsystem). The maturity does not change; nothing has run on hardware.
+
 ## [0.0.4] - Clients for the new server routes
 
 - Both clients ask to arm, activate and stop the simulated transmitter (`arm_request`/`armRequest`, `activate_request`/`activateRequest`, `stop_transmitter`/`stopTransmitter`) and read what became of an order (`transmit_order_status`/`transmitOrderStatus`). Simulation only; the server refuses arming unless it is switched on. The shared lists of SYNWAVE-CORE are synced.
