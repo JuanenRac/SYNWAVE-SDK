@@ -8,6 +8,8 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `change_password` | `changePassword` | the signed in user |
 | `setup_two_factor`, `confirm_two_factor`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `stopTwoFactor` | the signed in user |
 | `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
+| `sessions`, `close_session`, `close_other_sessions` | `sessions`, `closeSession`, `closeOtherSessions` | the signed in user |
+| `all_sessions`, `roles`, `sign_out_user` | `allSessions`, `roles`, `signOutUser` | administrator |
 | `audit_events`, `verify_audit_trail`, `audit_export` | `auditEvents`, `verifyAuditTrail`, `auditExport` | a role with the audit permission |
 | `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |
 | `server_info`, `server_logs`, `diagnostics`, `restart_server` | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | administrator |

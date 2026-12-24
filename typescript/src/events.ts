@@ -17,12 +17,12 @@ export interface SynwaveEvent {
  * - `snapshot`: the state, with `reason` `first`, `restarted` (the server has another `boot_id`), `reconnected` (no event had been
  *   seen yet) or `events_lost` (the server could not give every event after the last one seen). Read the state again from `data`.
  * - `event`: an event, in order and once; `replayed` is true when it comes from the events missed while disconnected.
- * - `telemetry`: the readings of one sampling.
+ * - `telemetry`: the readings of one sampling, with the `fm` and `dab` snapshots when the server sends them.
  */
 export type FollowItem =
   | { kind: "snapshot"; reason: "first" | "restarted" | "reconnected" | "events_lost"; data: Record<string, unknown> }
   | { kind: "event"; event: SynwaveEvent; replayed: boolean }
-  | { kind: "telemetry"; readings: unknown[] };
+  | { kind: "telemetry"; readings: unknown[]; fm?: unknown[]; dab?: unknown[] };
 
 export interface FollowOptions {
   /** First and longest wait before reconnecting, in milliseconds; it doubles after each failure. */
@@ -211,7 +211,12 @@ export async function* followEvents(client: SynwaveClient, options: FollowOption
           if (typeof event.sequence === "number") sequence = event.sequence;
           yield { kind: "event", event, replayed: false };
         } else if (message.type === "telemetry" && bootId !== undefined) {
-          yield { kind: "telemetry", readings: Array.isArray(message.readings) ? message.readings : [] };
+          yield {
+            kind: "telemetry",
+            readings: Array.isArray(message.readings) ? message.readings : [],
+            ...(Array.isArray(message.fm) ? { fm: message.fm } : {}),
+            ...(Array.isArray(message.dab) ? { dab: message.dab } : {}),
+          };
         }
       }
     } catch (error) {

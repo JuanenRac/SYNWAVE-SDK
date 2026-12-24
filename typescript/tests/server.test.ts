@@ -72,6 +72,19 @@ test("accounts, the second factor, users, backup and updates against the server"
 
   const password = randomBytes(16).toString("base64url");
   await admin.createUser("maria", "operator", password);
+
+  const listener = new SynwaveClient(url);
+  await listener.login("maria", password);
+  for (const answer of [await listener.fmTelemetry(), await listener.dabTelemetry()]) {
+    assert.ok((answer as { channels: { origin: string }[] }).channels.every((channel) => channel.origin === "SIMULATED"));
+  }
+  await listener.writeSettings({ "fm.1.rds_rt": "SDK test" });
+  assert.equal(((await listener.settings()) as { values: Record<string, unknown> }).values["fm.1.rds_rt"], "SDK test");
+  await listener.rollbackSettings({ confirm: true });
+  assert.equal(((await listener.sessions()) as { sessions: unknown[] }).sessions.length, 1);
+  assert.ok(Array.isArray(((await admin.allSessions()) as { sessions: unknown[] }).sessions));
+  assert.ok(Array.isArray(((await admin.roles()) as { roles: unknown[] }).roles));
+  await admin.signOutUser("maria");
   const user = new SynwaveClient(url);
   assert.equal((await user.login("maria", password)).role, "operator");
   await assert.rejects(user.users(), (error: unknown) => error instanceof ApiError && error.code === "PERMISSION_DENIED");
