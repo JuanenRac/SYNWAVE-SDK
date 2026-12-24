@@ -130,6 +130,72 @@ class SynwaveClient:
     def telemetry(self) -> dict:
         return self._data("/telemetry")
 
+    def fm_telemetry(self) -> dict:
+        """One snapshot for each FM channel (`channels`): levels, processing, multiplex signal and RDS. Each says its `origin`."""
+        return self._data("/telemetry/fm")
+
+    def dab_telemetry(self) -> dict:
+        """One snapshot for each DAB channel (`channels`): ensemble, services, FIC, MSC, ETI, EDI and errors, with its `origin`."""
+        return self._data("/telemetry/dab")
+
+    def quantity_catalog(self) -> dict:
+        """Names, units, ranges and default limits of every `metric_id` a reading may carry."""
+        return self._data("/telemetry/catalog")
+
+    def history(self, metric_id: str, instance: str | None = None, start: str | None = None, end: str | None = None,
+                limit: int | None = None) -> dict:
+        """The readings kept of one quantity (`points`) between two UTC times; by default the last hour. A point without a
+        valid figure is None."""
+        query = {"metric_id": metric_id}
+        for name, value in (("instance", instance), ("from", start), ("to", end), ("limit", limit)):
+            if value is not None:
+                query[name] = str(value)
+        return self._data("/history?" + urlencode(query))
+
+    def export_history(self, metric_ids: list | None = None, start: str | None = None, end: str | None = None) -> dict:
+        """The history as CSV text (`csv`, with `filename`, `rows` and `truncated`); all quantities unless `metric_ids`."""
+        query = {}
+        if metric_ids:
+            query["metric_id"] = ",".join(metric_ids)
+        if start is not None:
+            query["from"] = start
+        if end is not None:
+            query["to"] = end
+        return self._data("/history/export" + ("?" + urlencode(query) if query else ""))
+
+    def settings(self) -> dict:
+        """The settings in force (`values`), their `generation`, `rf_off` and `can_rollback`."""
+        return self._data("/settings")
+
+    def settings_catalog(self) -> dict:
+        """Type, range, factory value, permission and names of every setting."""
+        return self._data("/settings/catalog")
+
+    def write_settings(self, changes: dict, base_generation: int | None = None, confirm: bool = False,
+                       reason: str | None = None, command_id: str | None = None) -> dict:
+        """Change settings; all are applied or none, and `details["errors"]` of the `ApiError` says why.
+
+        A change that is not live needs `confirm` True. It builds on `base_generation`, by default the one in force
+        (STALE_REVISION when it has moved). Nothing here arms or transmits.
+        """
+        return self._settings_command("/settings", "settings.write", {"changes": changes}, base_generation, confirm,
+                                      reason, command_id)
+
+    def rollback_settings(self, base_generation: int | None = None, confirm: bool = False, reason: str | None = None,
+                          command_id: str | None = None) -> dict:
+        """Go back to the values before the last change, with the same checks and the same `confirm`."""
+        return self._settings_command("/settings/rollback", "settings.rollback", {}, base_generation, confirm, reason,
+                                      command_id)
+
+    def _settings_command(self, path: str, action: str, parameters: dict, base_generation: int | None, confirm: bool,
+                          reason: str | None, command_id: str | None) -> dict:
+        if base_generation is None:
+            base_generation = self.system()["config_generation"]
+        parameters = {"base_generation": base_generation, **parameters}
+        if confirm:
+            parameters["confirm"] = True
+        return self._command(path, action, "settings", reason, parameters, command_id)
+
     def alarms(self) -> dict:
         return self._data("/alarms")
 
@@ -246,6 +312,30 @@ class SynwaveClient:
 
     def stop_two_factor(self, password: str) -> None:
         self._machine("POST", "/auth/two-factor/off", {"password": password})
+
+    def sessions(self) -> dict:
+        """The open sessions of the signed in user (`sessions`); `current` marks the one of this client."""
+        return self._machine("GET", "/auth/sessions")
+
+    def close_session(self, session_id: str) -> dict:
+        """End one of the own sessions; the answer has how many (`closed`) and the `sessions` left."""
+        return self._machine("POST", "/auth/sessions/close", {"id": session_id})
+
+    def close_other_sessions(self) -> dict:
+        """End every own session but the one of this client."""
+        return self._machine("POST", "/auth/sessions/close", {"others": True})
+
+    def all_sessions(self) -> dict:
+        """The open sessions of everybody. Administrator only, as `roles()` and `sign_out_user()`."""
+        return self._machine("GET", "/admin/sessions")
+
+    def roles(self) -> dict:
+        """What each role may do (`roles`, with who has it) and the list of `actions`. Read only."""
+        return self._machine("GET", "/admin/roles")
+
+    def sign_out_user(self, name: str) -> dict:
+        """End every session of another user; the account stays."""
+        return self._machine("POST", f"/admin/users/{quote(name, safe='')}/sign-out", {})
 
     def server_info(self) -> dict:
         """Health, machine figures and `restart_available` of the server. Administrator only, as the three calls below."""

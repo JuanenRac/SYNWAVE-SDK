@@ -164,6 +164,46 @@ class ServerTest(unittest.TestCase):
         for key in ("rf_condition", "state"):
             self.assertEqual(after.get(key), before.get(key), key)
 
+    def test_readings_history_and_settings(self):
+        sdk = SynwaveClient(self.url)
+        sdk.login(*self.new_user("operator"))
+        for answer in (sdk.fm_telemetry(), sdk.dab_telemetry()):
+            self.assertTrue(answer["channels"])
+            self.assertTrue(all(channel["origin"] == "SIMULATED" for channel in answer["channels"]))
+        metric = sdk.telemetry()["readings"][0]["metric_id"]
+        self.assertIn(metric, [item["id"] for item in sdk.quantity_catalog()["quantities"]])
+        self.assertEqual(sdk.history(metric, limit=5)["metric_id"], metric)
+        self.assertTrue(sdk.export_history([metric])["csv"].startswith("timestamp_utc,metric_id,"))
+        self.assertIn("settings", sdk.settings_catalog())
+        key = "fm.1.rds_rt"
+        before = sdk.settings()["values"][key]
+        sdk.write_settings({key: "SDK test"})
+        self.assertEqual(sdk.settings()["values"][key], "SDK test")
+        sdk.rollback_settings(confirm=True)
+        self.assertEqual(sdk.settings()["values"][key], before)
+        with self.assertRaises(ApiError) as raised:
+            sdk.write_settings({"no.such": 1})
+        self.assertEqual(raised.exception.code, "INVALID_SCHEMA")
+        self.assertEqual(sdk.transmitter()["transmit"], "inhibited")
+
+    def test_sessions_and_roles(self):
+        name, password = self.new_user("viewer")
+        first, second = SynwaveClient(self.url), SynwaveClient(self.url)
+        first.login(name, password)
+        second.login(name, password)
+        self.assertEqual(len(first.sessions()["sessions"]), 2)
+        self.assertEqual(first.close_other_sessions()["closed"], 1)
+        second.login(name, password)
+        other = next(item for item in first.sessions()["sessions"] if not item["current"])
+        self.assertEqual(first.close_session(other["id"])["closed"], 1)
+        admin = self.admin()
+        self.assertIn(name, [item["user"] for item in admin.all_sessions()["sessions"]])
+        self.assertIn("viewer", [item["role"] for item in admin.roles()["roles"]])
+        admin.sign_out_user(name)
+        with self.assertRaises(ApiError) as raised:
+            first.me()
+        self.assertEqual(raised.exception.status, 401)
+
     def test_the_second_factor(self):
         name, password = self.new_user("operator")
         sdk = SynwaveClient(self.url)
@@ -284,6 +324,12 @@ class ServerTest(unittest.TestCase):
             sdk.restart_server()
             sdk.users()
             sdk.create_user("n", "viewer", "p")
+            sdk.sessions()
+            sdk.close_session("s")
+            sdk.close_other_sessions()
+            sdk.all_sessions()
+            sdk.roles()
+            sdk.sign_out_user("n")
             sdk.change_user("n", disabled=True)
             sdk.delete_user("n")
             sdk.create_backup("p")

@@ -34,6 +34,13 @@ export class ApiError extends Error {
   }
 }
 
+export interface SettingsOptions {
+  baseGeneration?: number;
+  confirm?: boolean;
+  reason?: string;
+  commandId?: string;
+}
+
 export type MuteStatus = "REQUESTED" | "CONFIRMED" | "UNCONFIRMED" | "UNKNOWN";
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -133,6 +140,68 @@ export class SynwaveClient {
 
   telemetry(): Promise<unknown> {
     return this.data("/telemetry");
+  }
+
+  /** One snapshot for each FM channel (`channels`): levels, processing, multiplex signal and RDS. Each says its `origin`. */
+  fmTelemetry(): Promise<unknown> {
+    return this.data("/telemetry/fm");
+  }
+
+  /** One snapshot for each DAB channel (`channels`): ensemble, services, FIC, MSC, ETI, EDI and errors, with its `origin`. */
+  dabTelemetry(): Promise<unknown> {
+    return this.data("/telemetry/dab");
+  }
+
+  /** Names, units, ranges and default limits of every `metric_id` a reading may carry. */
+  quantityCatalog(): Promise<unknown> {
+    return this.data("/telemetry/catalog");
+  }
+
+  /** The readings kept of one quantity (`points`) between two UTC times; by default the last hour. A point without a valid figure is null. */
+  history(metricId: string, options: { instance?: string; from?: string; to?: string; limit?: number } = {}): Promise<unknown> {
+    const query = new URLSearchParams({ metric_id: metricId });
+    for (const [name, value] of Object.entries(options)) if (value !== undefined) query.set(name, String(value));
+    return this.data("/history?" + query.toString());
+  }
+
+  /** The history as CSV text (`csv`, with `filename`, `rows` and `truncated`); all quantities unless `metricIds`. */
+  exportHistory(options: { metricIds?: string[]; from?: string; to?: string } = {}): Promise<unknown> {
+    const query = new URLSearchParams();
+    if (options.metricIds !== undefined && options.metricIds.length > 0) query.set("metric_id", options.metricIds.join(","));
+    if (options.from !== undefined) query.set("from", options.from);
+    if (options.to !== undefined) query.set("to", options.to);
+    const text = query.toString();
+    return this.data("/history/export" + (text === "" ? "" : "?" + text));
+  }
+
+  /** The settings in force (`values`), their `generation`, `rf_off` and `can_rollback`. */
+  settings(): Promise<unknown> {
+    return this.data("/settings");
+  }
+
+  /** Type, range, factory value, permission and names of every setting. */
+  settingsCatalog(): Promise<unknown> {
+    return this.data("/settings/catalog");
+  }
+
+  /**
+   * Change settings; all are applied or none, and `details.errors` of the `ApiError` says why. A change that is not live needs
+   * `confirm`. It builds on `baseGeneration`, by default the one in force (STALE_REVISION when it has moved). Nothing here arms
+   * or transmits.
+   */
+  writeSettings(changes: Record<string, number | string | boolean>, options: SettingsOptions = {}): Promise<unknown> {
+    return this.settingsCommand("/settings", "settings.write", { changes }, options);
+  }
+
+  /** Go back to the values before the last change, with the same checks and the same `confirm`. */
+  rollbackSettings(options: SettingsOptions = {}): Promise<unknown> {
+    return this.settingsCommand("/settings/rollback", "settings.rollback", {}, options);
+  }
+
+  private async settingsCommand(path: string, action: string, parameters: Record<string, unknown>, options: SettingsOptions): Promise<unknown> {
+    const base = options.baseGeneration ?? ((await this.system()) as { config_generation: number }).config_generation;
+    return this.command(path, action, "settings", options.reason,
+      { base_generation: base, ...parameters, ...(options.confirm === true ? { confirm: true } : {}) }, options.commandId);
   }
 
   alarms(): Promise<unknown> {
@@ -399,6 +468,36 @@ export class SynwaveClient {
 
   async stopTwoFactor(password: string): Promise<void> {
     await this.machine("POST", "/auth/two-factor/off", { password });
+  }
+
+  /** The open sessions of the signed in user (`sessions`); `current` marks the one of this client. */
+  sessions(): Promise<unknown> {
+    return this.machine("GET", "/auth/sessions");
+  }
+
+  /** End one of the own sessions; the answer has how many (`closed`) and the `sessions` left. */
+  closeSession(sessionId: string): Promise<unknown> {
+    return this.machine("POST", "/auth/sessions/close", { id: sessionId });
+  }
+
+  /** End every own session but the one of this client. */
+  closeOtherSessions(): Promise<unknown> {
+    return this.machine("POST", "/auth/sessions/close", { others: true });
+  }
+
+  /** The open sessions of everybody. Administrator only, as `roles` and `signOutUser`. */
+  allSessions(): Promise<unknown> {
+    return this.machine("GET", "/admin/sessions");
+  }
+
+  /** What each role may do (`roles`, with who has it) and the list of `actions`. Read only. */
+  roles(): Promise<unknown> {
+    return this.machine("GET", "/admin/roles");
+  }
+
+  /** End every session of another user; the account stays. */
+  signOutUser(name: string): Promise<unknown> {
+    return this.machine("POST", `/admin/users/${encodeURIComponent(name)}/sign-out`, {});
   }
 
   /** Health, machine figures and `restart_available` of the server. Administrator only, as the three calls below. */
