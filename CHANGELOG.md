@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.5] - Clients for the new server routes
+
 - TypeScript: the answer of `me()` may carry `equipment_settings`, for a PIN session of the screen.
 - Both clients say that changing the output level ceiling in either direction needs `level_ceiling`, as the server now does.
 - Both clients read what the screen of the equipment needs before anybody signs in (`panel`) and keep a PIN session open while somebody is there (`pin_touch`/`pinTouch`). They need a SYNWAVE-SERVER that has the routes.
