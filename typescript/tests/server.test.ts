@@ -51,7 +51,7 @@ test("accounts, the second factor, users, backup and updates against the server"
   const server = spawn(process.execPath, ["dist/server.mjs"], {
     cwd: SERVER_DIR,
     stdio: ["ignore", "ignore", "inherit"],
-    env: { ...env, SYNWAVE_PORT: String(port), SYNWAVE_DATA_DIR: join(folder, "data"), SYNWAVE_SECURITY_FILE: join(folder, "security.json") },
+    env: { ...env, SYNWAVE_PORT: String(port), SYNWAVE_DATA_DIR: join(folder, "data"), SYNWAVE_SECURITY_FILE: join(folder, "security.json"), SYNWAVE_PANEL_PIN: "1" },
   });
   t.after(async () => {
     const gone = new Promise((done) => server.once("exit", done));
@@ -100,6 +100,14 @@ test("accounts, the second factor, users, backup and updates against the server"
   await user.login("maria", password, recovery_codes[0]);
   await assert.rejects(new SynwaveClient(url).login("maria", password, recovery_codes[0]), refused("bad_code"));
   await user.stopTwoFactor(password);
+  // The PIN of the screen: the screen asks with its own token and the answer is a short session of the person.
+  const pin = String(randomBytes(4).readUInt32BE() % 100_000_000).padStart(8, "0");
+  await user.setPin(password, pin);
+  const session = await admin.pinLogin("maria", pin);
+  assert.equal(session.actor, "maria");
+  await new SynwaveClient(url, session.token).logout();
+  await user.setPin(password, null);
+  await assert.rejects(admin.pinLogin("maria", pin), refused("bad_credentials"));
   await user.changePassword(password, `${password}-new`);
   await admin.changeUser("maria", { resetTwoFactor: true });
 

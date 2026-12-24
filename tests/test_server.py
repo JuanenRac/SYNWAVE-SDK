@@ -87,7 +87,7 @@ class ServerTest(unittest.TestCase):
         env = {key_: value for key_, value in os.environ.items() if not key_.startswith("SYNWAVE_")}
         env.update(SYNWAVE_PORT=str(port), SYNWAVE_DATA_DIR=str(cls.folder / "data"), SYNWAVE_SECURITY_FILE=str(security),
                    SYNWAVE_SAMPLE_PERIOD_MS="100", SYNWAVE_UPDATE_UPLOAD="1", SYNWAVE_UPDATE_SIMULATE="1",
-                   SYNWAVE_UPDATE_PUBLIC_KEY=public_key)
+                   SYNWAVE_UPDATE_PUBLIC_KEY=public_key, SYNWAVE_PANEL_PIN="1")
         process = subprocess.Popen([cls.node, "dist/server.mjs"], cwd=cls.server_dir, env=env, stdout=subprocess.DEVNULL)
         cls.addClassCleanup(cls._stop, process)
         cls.url = f"http://127.0.0.1:{port}"
@@ -310,6 +310,29 @@ class ServerTest(unittest.TestCase):
         self.refused("bad_code", lambda: sdk.login(name, password, first[1]))
         self.assertEqual(sdk.login(name, password, second[0])["recovery_codes_left"], len(second) - 1)
 
+    def test_a_pin_session_of_the_screen(self):
+        name, password = self.new_user("operator")
+        user = SynwaveClient(self.url)
+        user.login(name, password)
+        pin = f"{secrets.randbelow(10**8):08d}"
+        self.refused("bad_pin", lambda: user.set_pin(password, "12"))
+        user.set_pin(password, pin)
+        with self.assertRaises(ApiError) as raised:
+            user.pin_login(name, pin)  # a person is not the screen
+        self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
+        screen = self.admin()
+        self.refused("bad_credentials", lambda: screen.pin_login(name, f"{(int(pin) + 1) % 10**8:08d}"))
+        answer = screen.pin_login(name, pin)
+        self.assertEqual((answer["actor"], answer["role"]), (name, "operator"))
+        self.assertEqual(screen.me()["actor"], "root")
+        session = SynwaveClient(self.url, token=answer["token"])
+        me = session.me()
+        self.assertEqual(me["actor"], name)
+        self.assertNotIn("transmit", me["permissions"])
+        session.logout()
+        user.set_pin(password, None)
+        self.refused("bad_credentials", lambda: screen.pin_login(name, pin))
+
     def test_updates_by_package_and_from_github(self):
         admin = self.admin()
         self.assertTrue(admin.updates()["simulated"])
@@ -364,6 +387,8 @@ class ServerTest(unittest.TestCase):
             sdk.confirm_two_factor("000000")
             sdk.stop_two_factor("p")
             sdk.renew_recovery_codes("p")
+            sdk.set_pin("p", "123456")
+            sdk.pin_login("u", "123456")
             sdk.nodes()
             sdk.enrol_node("n", "f")
             sdk.remove_node("n")

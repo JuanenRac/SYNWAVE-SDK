@@ -8,6 +8,8 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `change_password` | `changePassword` | the signed in user |
 | `setup_two_factor`, `confirm_two_factor`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `stopTwoFactor` | the signed in user |
 | `renew_recovery_codes` | `renewRecoveryCodes` | the signed in user |
+| `set_pin` | `setPin` | the signed in user |
+| `pin_login` | `pinLogin` | a token of the security file that may read (the screen) |
 | `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
 | `sessions`, `close_session`, `close_other_sessions` | `sessions`, `closeSession`, `closeOtherSessions` | the signed in user |
 | `all_sessions`, `roles`, `sign_out_user` | `allSessions`, `roles`, `signOutUser` | administrator |
@@ -19,6 +21,8 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `updates`, `check_github_update`, `upload_update`, `install_update`, `cancel_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `cancelUpdate`, `rollbackUpdate` | administrator, service |
 
 With the second factor on, one of the recovery codes can be given to `login` in place of the code of the application; each works once and the answer says how many are left (`recovery_codes_left`).
+
+A server set for it (off by default) lets a user sign in on the screen of the equipment with a PIN. `pin_login` does not change the token of the client that asks: the answer carries the token of a short session, which reaches `/api/v1` and `logout` only and never arms, transmits or administers.
 
 `login` keeps the session token in memory and every later call uses it. A refusal is an `ApiError`; `reason` says why (`code_required`, `bad_code`, `confirmation_missing`, `disabled` and so on). Deleting a user, enrolling or removing a node, restoring, installing and going back need `confirm` set to true by the caller.
 

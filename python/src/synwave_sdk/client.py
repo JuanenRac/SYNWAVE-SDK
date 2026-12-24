@@ -355,6 +355,21 @@ class SynwaveClient:
         self._machine("POST", "/auth/logout", {})
         self._token, self._actor = None, None
 
+    def set_pin(self, password: str, pin: str | None) -> None:
+        """Set the own PIN (6 to 12 digits) for the screen of the equipment, or remove it with None. Needs the password.
+
+        The server refuses a new PIN with `reason` = `panel_pin_off` unless it is set to accept PINs.
+        """
+        self._machine("POST", "/auth/pin", {"password": password, "pin": pin})
+
+    def pin_login(self, user: str, pin: str) -> dict:
+        """A short session for a person at the screen of the equipment, asked with the token of the screen (this client).
+
+        This client keeps its own token. Use `token` of the answer in another client: `SynwaveClient(url, token=...)`.
+        The session reaches `/api/v1` and `logout()` only, and never arms, transmits or administers.
+        """
+        return self._machine("POST", "/auth/pin-login", {"user": user, "pin": pin})
+
     def account(self) -> dict:
         """Who is signed in: `actor`, `role`, `kind` (`user` or `token`) and `two_factor`."""
         return self._machine("GET", "/auth/account")
