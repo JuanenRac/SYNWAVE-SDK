@@ -4,9 +4,11 @@
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """What every call of the Python client sends, and what it does with refused and cut answers, against a local stand-in."""
+import io
 import json
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from synwave_sdk.client import ApiError, SynwaveClient
@@ -132,6 +134,25 @@ class RoutesTest(Base):
         client.logout()
         client.health()
         self.assertIsNone(REQUESTS[-1][3]["Authorization"])
+
+
+class KeyDerivationTimeTest(unittest.TestCase):
+    """The calls that make the server derive a key get more time than the others."""
+
+    def test_a_password_call_waits_longer_than_a_reading(self):
+        waited = []
+
+        def record(request, timeout=None):
+            waited.append(timeout)
+            return io.BytesIO(json.dumps({"data": {"token": "x"}}).encode())
+
+        client = SynwaveClient("http://127.0.0.1:1", token="t")
+        with mock.patch("synwave_sdk.client.urlopen", record):
+            client.login("maria", "secret")
+            client.create_user("ana", "viewer", "secret")
+            client.account()
+            SynwaveClient("http://127.0.0.1:1", timeout=60.0).pin_login("maria", "1234")
+        self.assertEqual(waited, [30.0, 30.0, 5.0, 60.0])
 
 
 class CommandsTest(Base):

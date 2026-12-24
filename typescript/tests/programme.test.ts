@@ -64,3 +64,15 @@ test("the calls of the RDS sources and the level timetable send their route and 
     ["POST", "/api/power/limit", { base_revision: 3, max_level_db: null }],
   ]);
 });
+
+test("a password call waits longer than a reading: the server derives a key from the password", async (t) => {
+  const waited: number[] = [];
+  const real = AbortSignal.timeout.bind(AbortSignal);
+  t.mock.method(AbortSignal, "timeout", (ms: number) => { waited.push(ms); return real(ms); });
+  t.mock.method(globalThis, "fetch", async () => Response.json({ data: { token: "x" } }));
+  const c = new SynwaveClient("http://127.0.0.1:1", "t");
+  await c.login("maria", "secret");
+  await c.createUser("ana", "viewer", "secret");
+  await c.account();
+  assert.deepEqual(waited, [30_000, 30_000, 5000]);
+});

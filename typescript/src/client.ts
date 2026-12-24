@@ -93,6 +93,8 @@ interface RequestOptions {
 
 /** The time allowed to the calls that move a whole package or derive a key. */
 const SLOW_MS = 120_000;
+/** The time allowed to the calls that send a password or a PIN: the server derives a key from it, which takes long on a small or busy computer. */
+const KEYED_MS = 30_000;
 
 /** The identifier that the first step of an installation or a return answers; undefined when the order was already taken. */
 export function confirmationId(view: unknown): string | undefined {
@@ -620,7 +622,7 @@ export class SynwaveClient {
    * server restarts or when the user is changed.
    */
   async login(user: string, password: string, code?: string): Promise<Session> {
-    const session = (await this.machine("POST", "/auth/login", { user, password, ...(code === undefined ? {} : { code }) })) as Session;
+    const session = (await this.machine("POST", "/auth/login", { user, password, ...(code === undefined ? {} : { code }) }, { timeoutMs: KEYED_MS })) as Session;
     this.token = session.token;
     this.actor = undefined;
     return session;
@@ -639,17 +641,17 @@ export class SynwaveClient {
   }
 
   async changePassword(current: string, password: string): Promise<void> {
-    await this.machine("POST", "/auth/password", { current, password });
+    await this.machine("POST", "/auth/password", { current, password }, { timeoutMs: KEYED_MS });
   }
 
   /** A new secret for an authenticator application; it counts after `confirmTwoFactor`. */
   setupTwoFactor(password: string): Promise<{ secret: string; uri: string }> {
-    return this.machine("POST", "/auth/two-factor/start", { password }) as Promise<{ secret: string; uri: string }>;
+    return this.machine("POST", "/auth/two-factor/start", { password }, { timeoutMs: KEYED_MS }) as Promise<{ secret: string; uri: string }>;
   }
 
   /** Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again. */
   confirmTwoFactor(code: string): Promise<{ recovery_codes?: string[] }> {
-    return this.machine("POST", "/auth/two-factor/confirm", { code }) as Promise<{ recovery_codes?: string[] }>;
+    return this.machine("POST", "/auth/two-factor/confirm", { code }, { timeoutMs: KEYED_MS }) as Promise<{ recovery_codes?: string[] }>;
   }
 
   /**
@@ -657,7 +659,7 @@ export class SynwaveClient {
    * to `login` as the code when the application of the codes is not at hand, once each.
    */
   renewRecoveryCodes(password: string): Promise<{ recovery_codes: string[] }> {
-    return this.machine("POST", "/auth/two-factor/recovery", { password }) as Promise<{ recovery_codes: string[] }>;
+    return this.machine("POST", "/auth/two-factor/recovery", { password }, { timeoutMs: KEYED_MS }) as Promise<{ recovery_codes: string[] }>;
   }
 
   /**
@@ -665,7 +667,7 @@ export class SynwaveClient {
    * server refuses a new PIN with `reason` = `panel_pin_off` unless it is set to accept PINs.
    */
   async setPin(password: string, pin: string | null): Promise<void> {
-    await this.machine("POST", "/auth/pin", { password, pin });
+    await this.machine("POST", "/auth/pin", { password, pin }, { timeoutMs: KEYED_MS });
   }
 
   /**
@@ -674,7 +676,7 @@ export class SynwaveClient {
    * only and never administers. It arms and transmits only where the server is set to allow that from the screen.
    */
   pinLogin(user: string, pin: string): Promise<{ token: string; expires_at: string; actor: string; role: Role }> {
-    return this.machine("POST", "/auth/pin-login", { user, pin }) as Promise<{ token: string; expires_at: string; actor: string; role: Role }>;
+    return this.machine("POST", "/auth/pin-login", { user, pin }, { timeoutMs: KEYED_MS }) as Promise<{ token: string; expires_at: string; actor: string; role: Role }>;
   }
 
   /**
@@ -691,7 +693,7 @@ export class SynwaveClient {
   }
 
   async stopTwoFactor(password: string): Promise<void> {
-    await this.machine("POST", "/auth/two-factor/off", { password });
+    await this.machine("POST", "/auth/two-factor/off", { password }, { timeoutMs: KEYED_MS });
   }
 
   /** The open sessions of the signed in user (`sessions`); `current` marks the one of this client. */
@@ -750,13 +752,13 @@ export class SynwaveClient {
   }
 
   createUser(name: string, role: Role, password: string): Promise<unknown> {
-    return this.machine("POST", "/admin/users", { name, role, password });
+    return this.machine("POST", "/admin/users", { name, role, password }, { timeoutMs: KEYED_MS });
   }
 
   changeUser(name: string, changes: { role?: Role; disabled?: boolean; password?: string; resetTwoFactor?: boolean }): Promise<unknown> {
     const { resetTwoFactor, ...rest } = changes;
     return this.machine("POST", `/admin/users/${encodeURIComponent(name)}`,
-      { ...rest, ...(resetTwoFactor === undefined ? {} : { reset_two_factor: resetTwoFactor }) });
+      { ...rest, ...(resetTwoFactor === undefined ? {} : { reset_two_factor: resetTwoFactor }) }, { timeoutMs: KEYED_MS });
   }
 
   /** The server refuses unless `confirm` is true. */

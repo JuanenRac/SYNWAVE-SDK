@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnologia | Python 3.11+, TypeScript |
 | Destino | Programas de terceiros |
 | Licença | GPL-3.0-or-later |
-| Testes | 212 (`unittest`, `node --test`) |
+| Testes | 214 (`unittest`, `node --test`) |
 
 ## 📡 O que é
 
