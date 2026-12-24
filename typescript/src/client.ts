@@ -148,8 +148,9 @@ export class SynwaveClient {
   }
 
   /** Who the token is and what its role may do. */
-  me(): Promise<{ actor: string; role: string; permissions: string[] }> {
-    return this.data("/me") as Promise<{ actor: string; role: string; permissions: string[] }>;
+  /** `equipment_settings` comes only in a PIN session of the screen, which has no `configure` and may still write those settings. */
+  me(): Promise<{ actor: string; role: string; permissions: string[]; equipment_settings?: boolean }> {
+    return this.data("/me") as Promise<{ actor: string; role: string; permissions: string[]; equipment_settings?: boolean }>;
   }
 
   system(): Promise<unknown> {

@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- TypeScript: the answer of `me()` may carry `equipment_settings`, for a PIN session of the screen.
 - Both clients say that changing the output level ceiling in either direction needs `level_ceiling`, as the server now does.
 - Both clients read what the screen of the equipment needs before anybody signs in (`panel`) and keep a PIN session open while somebody is there (`pin_touch`/`pinTouch`). They need a SYNWAVE-SERVER that has the routes.
 - Both clients switch a fault of the simulated subsystem on or off (`set_simulator_fault`/`setSimulatorFault`), only on a server started with `SYNWAVE_SIMULATOR_CONTROL=1` and for a role that may simulate, and read the figures of `/metrics` with their own token (`metrics`). No equipment is touched.
