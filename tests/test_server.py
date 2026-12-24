@@ -334,6 +334,8 @@ class ServerTest(unittest.TestCase):
             sdk.delete_user("n")
             sdk.create_backup("p")
             sdk.restore_backup({}, "p")
+            sdk.verify_backup({}, "p")
+            sdk.backup_schedule()
             sdk.updates()
             sdk.check_github_update("server")
             sdk.upload_update("f", b"", "s")

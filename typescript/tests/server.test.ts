@@ -100,6 +100,8 @@ test("accounts, the second factor, users, backup and updates against the server"
   await admin.changeUser("maria", { resetTwoFactor: true });
 
   const backup = await admin.createBackup("a passphrase made for this run");
+  assert.equal(((await admin.verifyBackup(backup, "a passphrase made for this run")) as { valid: boolean }).valid, true);
+  assert.equal(((await admin.backupSchedule()) as { enabled: boolean }).enabled, false);
   await assert.rejects(admin.restoreBackup(backup, "a passphrase made for this run"), refused("confirmation_missing"));
   await assert.rejects(admin.deleteUser("maria"), refused("confirmation_missing"));
   await admin.deleteUser("maria", true);
