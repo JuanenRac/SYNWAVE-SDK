@@ -382,9 +382,20 @@ class SynwaveClient:
         """A short session for a person at the screen of the equipment, asked with the token of the screen (this client).
 
         This client keeps its own token. Use `token` of the answer in another client: `SynwaveClient(url, token=...)`.
-        The session reaches `/api/v1` and `logout()` only, and never arms, transmits or administers.
+        The session reaches `/api/v1`, `pin_touch()` and `logout()` only and never administers. It arms and transmits only
+        where the server is set to allow that from the screen (`arm` of `panel()`).
         """
         return self._machine("POST", "/auth/pin-login", {"user": user, "pin": pin})
+
+    def panel(self) -> dict:
+        """What the screen of the equipment needs before anybody signs in: `pin` (PIN sign in is on), `arm` (such a session
+        may arm and transmit), `idle_s` (seconds without anybody that end it) and `commissioned` (the unit was set up).
+        """
+        return self._machine("GET", "/auth/panel")
+
+    def pin_touch(self) -> dict:
+        """Say that the person of this PIN session is still at the screen; answers `idle_s`. Only a PIN session may."""
+        return self._machine("POST", "/auth/pin-touch", {})
 
     def account(self) -> dict:
         """Who is signed in: `actor`, `role`, `kind` (`user` or `token`) and `two_factor`."""
