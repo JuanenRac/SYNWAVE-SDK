@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients ask to arm, activate and stop the simulated transmitter (`arm_request`/`armRequest`, `activate_request`/`activateRequest`, `stop_transmitter`/`stopTransmitter`) and read what became of an order (`transmit_order_status`/`transmitOrderStatus`). Simulation only; the server refuses arming unless it is switched on. The shared lists of SYNWAVE-CORE are synced.
 ### Changed
 
 - README (eight languages): readings, history, settings, sessions, nodes, analyzer and notification channels under what is here today and the number of automated tests.

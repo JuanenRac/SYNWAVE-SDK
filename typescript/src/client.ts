@@ -62,6 +62,19 @@ export function muteStatus(source: unknown): MuteStatus {
   return status === "REQUESTED" || status === "CONFIRMED" || status === "UNCONFIRMED" ? status : "UNKNOWN";
 }
 
+export type TransmitOrderStatus = "REQUESTED" | "CONFIRMED" | "UNCONFIRMED" | "REFUSED" | "UNKNOWN";
+
+/** What may be said of the last arm or activate. UNKNOWN whenever the server does not say; only CONFIRMED is a yes. */
+export function transmitOrderStatus(source: unknown): TransmitOrderStatus {
+  let view = source;
+  for (const key of ["resource", "transmitter"]) {
+    if (isObject(view) && isObject(view[key])) view = view[key];
+  }
+  if (!isObject(view) || !isObject(view.tx_request)) return "UNKNOWN";
+  const status = view.tx_request.status;
+  return status === "REQUESTED" || status === "CONFIRMED" || status === "UNCONFIRMED" || status === "REFUSED" ? status : "UNKNOWN";
+}
+
 export type Component = "server" | "studio";
 
 export interface Session {
@@ -277,6 +290,33 @@ export class SynwaveClient {
   /** Ask to mute the RF output; `muteStatus` says whether it was confirmed. Sending the same `commandId` again does nothing more. */
   inhibitRf(reason?: string, commandId?: string): Promise<unknown> {
     return this.command("/rf/inhibit", "rf.inhibit", "rf", reason, undefined, commandId);
+  }
+
+  /**
+   * Ask to arm the simulated transmitter, the first of two orders. Simulation only: nothing is transmitted. The generation
+   * and the boot are those in force by default. The answer is a request: `transmitOrderStatus()` says what became of it,
+   * and `arm` of `transmitter()` gives the number and the summary to read.
+   */
+  async armRequest(destination: "ANTENNA" | "LOAD", options: { configGeneration?: number; bootId?: string; reason?: string; commandId?: string } = {}): Promise<unknown> {
+    let { configGeneration, bootId } = options;
+    if (configGeneration === undefined || bootId === undefined) {
+      const now = (await this.system()) as { config_generation: number; boot_id: string };
+      configGeneration ??= now.config_generation;
+      bootId ??= now.boot_id;
+    }
+    return this.command("/transmitter/arm-request", "transmitter.arm", "transmitter", options.reason,
+      { config_generation: configGeneration, boot_id: bootId, destination }, options.commandId);
+  }
+
+  /** Confirm an arming: pass the `arm_id` and `summary_digest` of the summary that was read. */
+  activateRequest(armId: string, summaryDigest: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/transmitter/activate-request", "transmitter.activate", "transmitter", reason,
+      { arm_id: armId, summary_digest: summaryDigest }, commandId);
+  }
+
+  /** Ask to stop and disarm; always taken. It is only a request: `muteStatus()` says whether it was confirmed. */
+  stopTransmitter(reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/transmitter/stop", "transmitter.stop", "transmitter", reason, undefined, commandId);
   }
 
   acknowledgeAlarm(alarmId: string, reason?: string, commandId?: string): Promise<unknown> {

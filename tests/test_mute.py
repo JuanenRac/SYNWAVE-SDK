@@ -5,7 +5,7 @@
 # =============================================================================
 import unittest
 
-from synwave_sdk.client import mute_status
+from synwave_sdk.client import mute_status, transmit_order_status
 
 
 def view(status=None, rf="MUTED"):
@@ -30,6 +30,14 @@ class MuteStatusTest(unittest.TestCase):
         for rf in ("ACTIVE", "UNKNOWN", None):
             self.assertEqual(mute_status(view("CONFIRMED", rf)), "UNCONFIRMED")
         self.assertEqual(mute_status(view("UNCONFIRMED")), "UNCONFIRMED")
+
+
+class TransmitOrderStatusTest(unittest.TestCase):
+    def test_only_what_the_server_says_is_told(self):
+        for status in ("REQUESTED", "CONFIRMED", "UNCONFIRMED", "REFUSED"):
+            self.assertEqual(transmit_order_status({"resource": {"tx_request": {"status": status}}}), status)
+        for shape in (None, {}, {"tx_request": None}, {"tx_request": {"status": "DONE"}}):
+            self.assertEqual(transmit_order_status(shape), "UNKNOWN", shape)
 
 
 if __name__ == "__main__":

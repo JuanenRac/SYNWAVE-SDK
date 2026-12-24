@@ -202,10 +202,11 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(error.blockers, ["INTERLOCK_OK", "COOLING_OK"])
         self.assertEqual(ApiError(409, "INVALID_STATE").blockers, [])
 
-    def test_there_is_no_call_that_arms_or_transmits(self):
+    def test_only_the_first_of_the_two_orders_starts_with_arm(self):
         names = {name for name in dir(SynwaveClient) if not name.startswith("_")}
-        # Committing a configuration changes parameters only; nothing else may start with these words.
-        self.assertFalse({name for name in names if name.startswith(("arm", "start", "transmit_", "commit")) and name != "commit_config_transaction"})
+        # Committing a configuration changes parameters only. Arming is one explicit call, and activating needs what it answered.
+        allowed = {"arm_request", "transmit_order_status", "commit_config_transaction"}
+        self.assertFalse({name for name in names if name.startswith(("arm", "start", "transmit_", "commit"))} - allowed)
 
 
 if __name__ == "__main__":

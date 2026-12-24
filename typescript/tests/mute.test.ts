@@ -5,7 +5,7 @@
 // =============================================================================
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { muteStatus } from "../src/client.ts";
+import { muteStatus, transmitOrderStatus } from "../src/client.ts";
 
 const view = (status?: unknown, rf: unknown = "MUTED") => ({
   state: "STOPPED", rf_condition: rf, ...(status === undefined ? {} : { mute_request: { status } }),
@@ -23,4 +23,11 @@ test("what the server does not say is unknown, and a confirmation needs a muted 
   assert.equal(muteStatus(view("CONFIRMED", "FAULT-MUTED")), "CONFIRMED");
   for (const rf of ["ACTIVE", "UNKNOWN", undefined]) assert.equal(muteStatus(view("CONFIRMED", rf ?? null)), "UNCONFIRMED");
   assert.equal(muteStatus(view("UNCONFIRMED")), "UNCONFIRMED");
+});
+
+test("the status of an arm or an activate is only what the server says", () => {
+  for (const status of ["REQUESTED", "CONFIRMED", "UNCONFIRMED", "REFUSED"]) {
+    assert.equal(transmitOrderStatus({ resource: { tx_request: { status } } }), status);
+  }
+  for (const shape of [null, {}, { tx_request: null }, { tx_request: { status: "DONE" } }]) assert.equal(transmitOrderStatus(shape), "UNKNOWN");
 });

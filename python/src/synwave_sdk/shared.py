@@ -199,6 +199,8 @@ class Permission(StrEnum):
     SIMULATE = "simulate"
     PROGRAMME = "programme"
     ADMINISTER = "administer"
+    ARM = "arm"
+    TRANSMIT = "transmit"
 
 
 class Outcome(StrEnum):
@@ -348,4 +350,6 @@ DEFAULT_PERMISSIONS: dict[Permission, tuple[Role, ...]] = {
     Permission.SIMULATE: (Role.ENGINEER, Role.SERVICE),
     Permission.PROGRAMME: (Role.OPERATOR, Role.ENGINEER),
     Permission.ADMINISTER: (Role.ADMINISTRATOR,),
+    Permission.ARM: (Role.OPERATOR,),
+    Permission.TRANSMIT: (Role.OPERATOR,),
 }
