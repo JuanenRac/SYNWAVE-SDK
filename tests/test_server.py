@@ -321,6 +321,11 @@ class ServerTest(unittest.TestCase):
             user.pin_login(name, pin)  # a person is not the screen
         self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
         screen = self.admin()
+        panel = screen.panel()
+        self.assertEqual((panel["pin"], panel["arm"], panel["idle_s"], panel["commissioned"]), (True, False, 300, True))
+        with self.assertRaises(ApiError) as raised:
+            screen.pin_touch()  # the token of the screen is not a person
+        self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
         self.refused("bad_credentials", lambda: screen.pin_login(name, f"{(int(pin) + 1) % 10**8:08d}"))
         answer = screen.pin_login(name, pin)
         self.assertEqual((answer["actor"], answer["role"]), (name, "operator"))
@@ -329,6 +334,7 @@ class ServerTest(unittest.TestCase):
         me = session.me()
         self.assertEqual(me["actor"], name)
         self.assertNotIn("transmit", me["permissions"])
+        self.assertEqual(session.pin_touch(), {"idle_s": 300})
         session.logout()
         user.set_pin(password, None)
         self.refused("bad_credentials", lambda: screen.pin_login(name, pin))
@@ -389,6 +395,8 @@ class ServerTest(unittest.TestCase):
             sdk.renew_recovery_codes("p")
             sdk.set_pin("p", "123456")
             sdk.pin_login("u", "123456")
+            sdk.panel()
+            sdk.pin_touch()
             sdk.nodes()
             sdk.enrol_node("n", "f")
             sdk.remove_node("n")

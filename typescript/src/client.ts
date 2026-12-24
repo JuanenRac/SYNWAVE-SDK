@@ -616,11 +616,24 @@ export class SynwaveClient {
 
   /**
    * A short session for a person at the screen of the equipment, asked with the token of the screen (this client), which
-   * keeps its own. Use `token` of the answer in another client. The session reaches `/api/v1` and `logout` only, and never
-   * arms, transmits or administers.
+   * keeps its own. Use `token` of the answer in another client. The session reaches `/api/v1`, `pinTouch` and `logout`
+   * only and never administers. It arms and transmits only where the server is set to allow that from the screen.
    */
   pinLogin(user: string, pin: string): Promise<{ token: string; expires_at: string; actor: string; role: Role }> {
     return this.machine("POST", "/auth/pin-login", { user, pin }) as Promise<{ token: string; expires_at: string; actor: string; role: Role }>;
+  }
+
+  /**
+   * What the screen of the equipment needs before anybody signs in: `pin` (PIN sign in is on), `arm` (such a session may
+   * arm and transmit), `idle_s` (seconds without anybody that end it) and `commissioned` (the unit was set up).
+   */
+  panel(): Promise<{ pin: boolean; arm: boolean; idle_s: number; commissioned: boolean }> {
+    return this.machine("GET", "/auth/panel") as Promise<{ pin: boolean; arm: boolean; idle_s: number; commissioned: boolean }>;
+  }
+
+  /** Say that the person of this PIN session is still at the screen. Only a PIN session may. */
+  pinTouch(): Promise<{ idle_s: number }> {
+    return this.machine("POST", "/auth/pin-touch", {}) as Promise<{ idle_s: number }>;
   }
 
   async stopTwoFactor(password: string): Promise<void> {

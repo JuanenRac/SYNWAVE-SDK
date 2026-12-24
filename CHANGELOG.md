@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - Both clients say that changing the output level ceiling in either direction needs `level_ceiling`, as the server now does.
+- Both clients read what the screen of the equipment needs before anybody signs in (`panel`) and keep a PIN session open while somebody is there (`pin_touch`/`pinTouch`). They need a SYNWAVE-SERVER that has the routes.
 - Both clients read the state of the multiplex of the DAB chain service, apply a new one with a confirmation and go back (`dab_multiplex`/`dabMultiplex`, `apply_dab_multiplex`/`applyDabMultiplex`, `revert_dab_multiplex`/`revertDabMultiplex`). They need a SYNWAVE-SERVER that has the routes and is set up for it. Simulation only.
 - The TypeScript test against the server draws its PIN without bias.
 - Both clients set the own PIN for the screen of the equipment and ask for a PIN session (`set_pin`/`setPin`, `pin_login`/`pinLogin`). They need a SYNWAVE-SERVER that has the routes and is set to accept PINs.
