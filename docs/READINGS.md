@@ -8,6 +8,7 @@ The clients cover the routes of SYNWAVE-SERVER under `/api/v1` for the readings 
 | `quantity_catalog` | `quantityCatalog` | names, units, ranges and limits of every quantity |
 | `history`, `export_history` | `history`, `exportHistory` | the readings kept between two times, as points or as CSV |
 | `analyzer`, `analyzer_spectrum`, `analyzer_waterfall`, `analyzer_fm`, `analyzer_dab` | `analyzer`, `analyzerSpectrum`, `analyzerWaterfall`, `analyzerFm`, `analyzerDab` | what the RF analyzer last answered to the server; levels are relative and uncalibrated |
+| `notifications`, `test_notification` | `notifications`, `testNotification` | the channels that tell of alarms, and a test notice (administrator) |
 | `settings`, `settings_catalog` | `settings`, `settingsCatalog` | the settings in force and what each one allows |
 | `write_settings`, `rollback_settings` | `writeSettings`, `rollbackSettings` | change the settings, or go back to the values before the last change |
 
