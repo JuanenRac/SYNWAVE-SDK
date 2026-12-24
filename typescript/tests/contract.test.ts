@@ -130,6 +130,8 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["getSettingsCatalog", () => sdk.settingsCatalog()],
     ["writeSettings", () => sdk.writeSettings({ "fm.1.rds_rt": "x" }, { confirm: true })],
     ["rollbackSettings", () => sdk.rollbackSettings({ baseGeneration: 3 })],
+    ["getNotifications", () => sdk.notifications()],
+    ["testNotification", () => sdk.testNotification("email")],
     ["getConfigs", () => sdk.configs()],
     ["listEvents", () => sdk.events()],
     ["listEvents", () => sdk.events("boot-1", 7)],
@@ -265,6 +267,8 @@ test("commands carry the action and target of the route", async (t) => {
       want = real[index];
     } else if (want === "{parameters.alarm_id}") {
       want = "alarm-1";
+    } else if (want === "{parameters.channel}") {
+      want = "email";
     }
     assert.equal(body.target, want, expected);
     seen += 1;

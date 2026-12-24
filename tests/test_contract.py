@@ -127,6 +127,8 @@ def calls(sdk):
         ("getSettingsCatalog", lambda: sdk.settings_catalog()),
         ("writeSettings", lambda: sdk.write_settings({"fm.1.rds_rt": "x"}, confirm=True)),
         ("rollbackSettings", lambda: sdk.rollback_settings(3)),
+        ("getNotifications", lambda: sdk.notifications()),
+        ("testNotification", lambda: sdk.test_notification("email")),
         ("getConfigs", lambda: sdk.configs()),
         ("listEvents", lambda: sdk.events()),
         ("listEvents", lambda: sdk.events("boot-1", 7)),
@@ -242,6 +244,8 @@ class ContractTest(unittest.TestCase):
                 want = next(real for template, real in parts if template == "{id}")
             elif want == "{parameters.alarm_id}":
                 want = "alarm-1"
+            elif want == "{parameters.channel}":
+                want = "email"
             self.assertEqual(body["target"], want, expected)
             seen += 1
         self.assertGreaterEqual(seen, 8)

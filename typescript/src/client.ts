@@ -231,6 +231,16 @@ export class SynwaveClient {
     return this.data("/alarms");
   }
 
+  /** The channels that tell of alarms: which are on, what waits and how the last attempt went. */
+  notifications(): Promise<unknown> {
+    return this.data("/notifications");
+  }
+
+  /** Queue a test notice on `channel` (webhook, syslog, email or telegram). For an administrator. */
+  testNotification(channel: string, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/notifications/test", "notifications.test", channel, reason, { channel }, commandId);
+  }
+
   configs(): Promise<unknown> {
     return this.data("/configs");
   }

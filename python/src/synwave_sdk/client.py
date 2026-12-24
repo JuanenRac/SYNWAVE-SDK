@@ -218,6 +218,14 @@ class SynwaveClient:
     def alarms(self) -> dict:
         return self._data("/alarms")
 
+    def notifications(self) -> dict:
+        """The channels that tell of alarms: which are on, what waits and how the last attempt went."""
+        return self._data("/notifications")
+
+    def test_notification(self, channel: str, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Queue a test notice on `channel` (webhook, syslog, email or telegram). For an administrator."""
+        return self._command("/notifications/test", "notifications.test", channel, reason, {"channel": channel}, command_id)
+
     def configs(self) -> dict:
         return self._data("/configs")
 
