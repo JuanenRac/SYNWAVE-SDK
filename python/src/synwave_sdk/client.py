@@ -370,6 +370,13 @@ class SynwaveClient:
         """Switch the codes on. Keep what the server answers: what it shows here (`recovery_codes`) is not shown again."""
         return self._machine("POST", "/auth/two-factor/confirm", {"code": code})
 
+    def renew_recovery_codes(self, password: str) -> dict:
+        """Other recovery codes (`recovery_codes`), shown only now; the old ones stop working. Needs the second factor on.
+
+        A recovery code is given to `login()` as `code` when the application of the codes is not at hand, once each.
+        """
+        return self._machine("POST", "/auth/two-factor/recovery", {"password": password})
+
     def stop_two_factor(self, password: str) -> None:
         self._machine("POST", "/auth/two-factor/off", {"password": password})
 

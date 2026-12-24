@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | Python 3.11+, TypeScript |
 | Target | Third-party programs |
 | License | GPL-3.0-or-later |
-| Tests | 200 (`unittest`, `node --test`) |
+| Tests | 204 (`unittest`, `node --test`) |
 
 ## 📡 What it is
 

@@ -7,6 +7,7 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `login`, `logout`, `account` | `login`, `logout`, `account` | anyone with an account |
 | `change_password` | `changePassword` | the signed in user |
 | `setup_two_factor`, `confirm_two_factor`, `stop_two_factor` | `setupTwoFactor`, `confirmTwoFactor`, `stopTwoFactor` | the signed in user |
+| `renew_recovery_codes` | `renewRecoveryCodes` | the signed in user |
 | `users`, `create_user`, `change_user`, `delete_user` | `users`, `createUser`, `changeUser`, `deleteUser` | administrator |
 | `sessions`, `close_session`, `close_other_sessions` | `sessions`, `closeSession`, `closeOtherSessions` | the signed in user |
 | `all_sessions`, `roles`, `sign_out_user` | `allSessions`, `roles`, `signOutUser` | administrator |
@@ -16,6 +17,8 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `server_info`, `server_logs`, `diagnostics`, `restart_server` | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | administrator |
 | `nodes`, `enrol_node`, `remove_node` | `nodes`, `enrolNode`, `removeNode` | any role reads; administrator enrols and removes |
 | `updates`, `check_github_update`, `upload_update`, `install_update`, `cancel_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `cancelUpdate`, `rollbackUpdate` | administrator, service |
+
+With the second factor on, one of the recovery codes can be given to `login` in place of the code of the application; each works once and the answer says how many are left (`recovery_codes_left`).
 
 `login` keeps the session token in memory and every later call uses it. A refusal is an `ApiError`; `reason` says why (`code_required`, `bad_code`, `confirmation_missing`, `disabled` and so on). Deleting a user, enrolling or removing a node, restoring, installing and going back need `confirm` set to true by the caller.
 
