@@ -12,7 +12,7 @@ The channel only publishes: nothing is sent to the server but the token, and no 
 * `snapshot`: the state, with `reason` `first`, `restarted` (the server has another `boot_id`), `reconnected` (no event had been seen yet)
   or `events_lost` (the server could not give every event after the last one seen). Read the state again from `data`.
 * `event`: an event, in order and once; `replayed` is true when it comes from the events missed while disconnected.
-* `telemetry`: the readings of one sampling.
+* `telemetry`: the readings of one sampling, with the `fm` and `dab` snapshots when the server sends them.
 """
 from __future__ import annotations
 
@@ -102,7 +102,9 @@ def follow(client, *, backoff: tuple[float, float] = (0.5, 30.0), max_failures: 
                         sequence = number
                     yield {"kind": "event", "event": event, "replayed": False}
                 elif kind == "telemetry" and boot_id is not None:
-                    yield {"kind": "telemetry", "readings": message.get("readings") or []}
+                    item = {"kind": "telemetry", "readings": message.get("readings") or []}
+                    item.update({key: message[key] for key in ("fm", "dab") if isinstance(message.get(key), list)})
+                    yield item
         except WebSocketClosed as closing:
             if closing.code == 1008:
                 raise ApiError(401, "UNAUTHENTICATED", "the server closed the channel: " + closing.reason) from None
