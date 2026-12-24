@@ -241,6 +241,26 @@ export class SynwaveClient {
     return this.command("/notifications/test", "notifications.test", channel, reason, { channel }, commandId);
   }
 
+  /** What holds and what blocks before putting the unit to work (`checks`, `ready`); it cannot arm. */
+  preflight(): Promise<unknown> {
+    return this.data("/preflight");
+  }
+
+  /** The figures of one UTC month (`2030-01`), by default the current one; a figure without data is null. */
+  monthlyReport(month?: string): Promise<unknown> {
+    return this.data("/reports/monthly" + (month === undefined ? "" : "?" + new URLSearchParams({ month }).toString()));
+  }
+
+  /** Language, theme and units of the caller, with the choices there are. */
+  preferences(): Promise<unknown> {
+    return this.data("/preferences");
+  }
+
+  /** Change the preferences named in `changes`; the rest stays. */
+  writePreferences(changes: Record<string, string>, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/preferences", "preferences.write", "preferences", reason, { changes }, commandId);
+  }
+
   configs(): Promise<unknown> {
     return this.data("/configs");
   }
@@ -584,6 +604,16 @@ export class SynwaveClient {
    */
   restoreBackup(backup: unknown, passphrase: string, confirm = false): Promise<unknown> {
     return this.machine("POST", "/admin/backup/restore", { passphrase, backup, confirm }, { timeoutMs: SLOW_MS });
+  }
+
+  /** Open and check a backup without restoring it: `valid` and what it holds. Nothing changes. */
+  verifyBackup(backup: unknown, passphrase: string): Promise<unknown> {
+    return this.machine("POST", "/admin/backup/verify", { passphrase, backup }, { timeoutMs: SLOW_MS });
+  }
+
+  /** The backups the server makes by itself: `enabled`, `files`, `last_success` and `error`. */
+  backupSchedule(): Promise<unknown> {
+    return this.machine("GET", "/admin/backup/schedule");
   }
 
   /** Switches, installed versions, the package waiting for a decision and the last report. */

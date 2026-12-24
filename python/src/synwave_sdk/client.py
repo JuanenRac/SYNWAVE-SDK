@@ -226,6 +226,22 @@ class SynwaveClient:
         """Queue a test notice on `channel` (webhook, syslog, email or telegram). For an administrator."""
         return self._command("/notifications/test", "notifications.test", channel, reason, {"channel": channel}, command_id)
 
+    def preflight(self) -> dict:
+        """What holds and what blocks before putting the unit to work (`checks`, `ready`); it cannot arm."""
+        return self._data("/preflight")
+
+    def monthly_report(self, month: str | None = None) -> dict:
+        """The figures of one UTC month (`2030-01`), by default the current one; a figure without data is None."""
+        return self._data("/reports/monthly" + ("" if month is None else "?" + urlencode({"month": month})))
+
+    def preferences(self) -> dict:
+        """Language, theme and units of the caller, with the choices there are."""
+        return self._data("/preferences")
+
+    def write_preferences(self, changes: dict, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Change the preferences named in `changes`; the rest stays."""
+        return self._command("/preferences", "preferences.write", "preferences", reason, {"changes": changes}, command_id)
+
     def configs(self) -> dict:
         return self._data("/configs")
 
@@ -406,6 +422,14 @@ class SynwaveClient:
         every session, this one included. Restoring never unmutes."""
         body = {"passphrase": passphrase, "backup": backup, "confirm": confirm}
         return self._machine("POST", "/admin/backup/restore", body, timeout=self._slow())
+
+    def verify_backup(self, backup: dict, passphrase: str) -> dict:
+        """Open and check a backup without restoring it: `valid` and what it holds. Nothing changes."""
+        return self._machine("POST", "/admin/backup/verify", {"passphrase": passphrase, "backup": backup}, timeout=self._slow())
+
+    def backup_schedule(self) -> dict:
+        """The backups the server makes by itself: `enabled`, `files`, `last_success` and `error`."""
+        return self._machine("GET", "/admin/backup/schedule")
 
     def nodes(self) -> dict:
         """The nodes of the unit (`nodes`), each with its `status`, `enrolled` and `fingerprint`. Any role that reads."""

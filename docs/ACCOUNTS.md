@@ -12,6 +12,7 @@ The clients cover the routes of SYNWAVE-SERVER that are about the machine and it
 | `all_sessions`, `roles`, `sign_out_user` | `allSessions`, `roles`, `signOutUser` | administrator |
 | `audit_events`, `verify_audit_trail`, `audit_export` | `auditEvents`, `verifyAuditTrail`, `auditExport` | a role with the audit permission |
 | `create_backup`, `restore_backup` | `createBackup`, `restoreBackup` | administrator |
+| `verify_backup`, `backup_schedule` | `verifyBackup`, `backupSchedule` | administrator |
 | `server_info`, `server_logs`, `diagnostics`, `restart_server` | `serverInfo`, `serverLogs`, `diagnostics`, `restartServer` | administrator |
 | `nodes`, `enrol_node`, `remove_node` | `nodes`, `enrolNode`, `removeNode` | any role reads; administrator enrols and removes |
 | `updates`, `check_github_update`, `upload_update`, `install_update`, `cancel_update`, `rollback_update` | `updates`, `checkGithubUpdate`, `uploadUpdate`, `installUpdate`, `cancelUpdate`, `rollbackUpdate` | administrator, service |

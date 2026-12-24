@@ -91,6 +91,8 @@ class RoutesTest(Base):
             (lambda: c.create_backup("p"), "POST", "admin/backup", {"passphrase": "p"}),
             (lambda: c.restore_backup({"x": 1}, "p"), "POST", "admin/backup/restore",
              {"passphrase": "p", "backup": {"x": 1}, "confirm": False}),
+            (lambda: c.verify_backup({"x": 1}, "p"), "POST", "admin/backup/verify", {"passphrase": "p", "backup": {"x": 1}}),
+            (lambda: c.backup_schedule(), "GET", "admin/backup/schedule", None),
             (lambda: c.nodes(), "GET", "nodes", None),
             (lambda: c.enrol_node("pa-1", "aa"), "POST", "nodes/pa-1/enrol", {"fingerprint": "aa", "confirm": False}),
             (lambda: c.enrol_node("a/b", "aa", True), "POST", "nodes/a%2Fb/enrol", {"fingerprint": "aa", "confirm": True}),

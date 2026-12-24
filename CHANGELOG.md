@@ -11,6 +11,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `verify_backup` / `verifyBackup` checks a backup without restoring it and `backup_schedule` / `backupSchedule` reads the backups the server makes by itself. They need a SYNWAVE-SERVER that has the routes.
+- Both clients read the check before putting the unit to work and the report of a month, and read and change the preferences of the caller (`preflight`, `monthly_report` / `monthlyReport`, `preferences`, `write_preferences` / `writePreferences`). They need a SYNWAVE-SERVER that has the routes.
 - `notifications` / `test_notification` (Python) and `notifications` / `testNotification` (TypeScript) read the channels that tell of alarms and queue a test notice. They need a SYNWAVE-SERVER that has the routes. None of them touches the transmitter.
 - Both clients read the RF analyzer through the server: state, spectrum, waterfall, FM and DAB figures (`analyzer`, `analyzer_spectrum` / `analyzerSpectrum` and the rest). Levels are relative and uncalibrated.
 - Both clients read the FM and DAB snapshots and the catalog of quantities, query and export the history of the readings, and read, change and roll back the settings (`fm_telemetry` / `fmTelemetry`, `history`, `export_history` / `exportHistory`, `write_settings` / `writeSettings`, `rollback_settings` / `rollbackSettings` and the rest). The telemetry items of the event follower carry the FM and DAB snapshots. The readings of the server are simulated and marked as such; none of these calls touches the transmitter.
