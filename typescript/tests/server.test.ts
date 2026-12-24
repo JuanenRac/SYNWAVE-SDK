@@ -105,7 +105,12 @@ test("accounts, the second factor, users, backup and updates against the server"
   await user.setPin(password, pin);
   const session = await admin.pinLogin("maria", pin);
   assert.equal(session.actor, "maria");
-  await new SynwaveClient(url, session.token).logout();
+  const panel = await admin.panel();
+  assert.deepEqual([panel.pin, panel.arm, panel.idle_s, panel.commissioned], [true, false, 300, true]);
+  await assert.rejects(admin.pinTouch(), (error: unknown) => error instanceof ApiError && error.code === "PERMISSION_DENIED");
+  const person = new SynwaveClient(url, session.token);
+  assert.deepEqual(await person.pinTouch(), { idle_s: 300 });
+  await person.logout();
   await user.setPin(password, null);
   await assert.rejects(admin.pinLogin("maria", pin), refused("bad_credentials"));
   await user.changePassword(password, `${password}-new`);
