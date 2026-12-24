@@ -33,10 +33,6 @@ from synwave_sdk.client import ApiError, SynwaveClient, confirmation_id, mute_st
 
 SERVER_DIR = os.environ.get("SYNWAVE_SERVER_DIR", "")
 SKIP = "SYNWAVE_SERVER_DIR is not set; the tests against a real server are skipped"
-# Routes of the second factor that this SDK does not cover yet.
-NOT_COVERED = re.compile(r"recover|qr", re.IGNORECASE)
-
-
 def one_time_code(secret: str, offset: int = 0) -> str:
     """RFC 6238 with SHA-1, 6 digits, 30 s."""
     key = base64.b32decode(secret + "=" * (-len(secret) % 8))
@@ -91,7 +87,7 @@ class ServerTest(unittest.TestCase):
         env = {key_: value for key_, value in os.environ.items() if not key_.startswith("SYNWAVE_")}
         env.update(SYNWAVE_PORT=str(port), SYNWAVE_DATA_DIR=str(cls.folder / "data"), SYNWAVE_SECURITY_FILE=str(security),
                    SYNWAVE_SAMPLE_PERIOD_MS="100", SYNWAVE_UPDATE_UPLOAD="1", SYNWAVE_UPDATE_SIMULATE="1",
-                   SYNWAVE_UPDATE_PUBLIC_KEY=public_key)
+                   SYNWAVE_UPDATE_PUBLIC_KEY=public_key, SYNWAVE_PANEL_PIN="1")
         process = subprocess.Popen([cls.node, "dist/server.mjs"], cwd=cls.server_dir, env=env, stdout=subprocess.DEVNULL)
         cls.addClassCleanup(cls._stop, process)
         cls.url = f"http://127.0.0.1:{port}"
@@ -268,6 +264,75 @@ class ServerTest(unittest.TestCase):
             viewer.server_logs()
         self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
 
+    def test_nodes_are_read_enrolled_and_removed(self):
+        admin = self.admin()
+        listed = admin.nodes()
+        self.assertTrue(listed["simulated"])
+        node = listed["nodes"][0]
+        self.assertEqual((node["enrolled"], node["status"]), (False, "discovered"))
+        node_id, fingerprint = node["node_id"], node["fingerprint"]
+        before = admin.transmitter()
+
+        name, password = self.new_user("viewer")
+        viewer = SynwaveClient(self.url)
+        viewer.login(name, password)
+        self.assertEqual(viewer.nodes()["nodes"][0]["node_id"], node_id)
+        with self.assertRaises(ApiError) as raised:
+            viewer.enrol_node(node_id, fingerprint, confirm=True)
+        self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
+
+        self.refused("confirmation_missing", lambda: admin.enrol_node(node_id, fingerprint))
+        self.refused("fingerprint_mismatch", lambda: admin.enrol_node(node_id, "00000000", confirm=True))
+        mine = next(item for item in admin.enrol_node(node_id, fingerprint, confirm=True)["nodes"] if item["node_id"] == node_id)
+        self.assertEqual((mine["enrolled"], mine["enrolled_by"]), (True, "root"))
+        self.refused("already_enrolled", lambda: admin.enrol_node(node_id, fingerprint, confirm=True))
+        self.refused("confirmation_missing", lambda: admin.remove_node(node_id))
+        mine = next(item for item in admin.remove_node(node_id, confirm=True)["nodes"] if item["node_id"] == node_id)
+        self.assertFalse(mine["enrolled"])
+        with self.assertRaises(ApiError) as raised:
+            admin.remove_node(node_id, confirm=True)
+        self.assertEqual(raised.exception.code, "NOT_FOUND")
+        after = admin.transmitter()
+        for key in ("rf_condition", "state"):
+            self.assertEqual(after.get(key), before.get(key), key)
+
+    def test_recovery_codes_sign_in_once_and_are_renewed(self):
+        name, password = self.new_user("viewer")
+        sdk = SynwaveClient(self.url)
+        sdk.login(name, password)
+        secret = sdk.setup_two_factor(password)["secret"]
+        first = sdk.confirm_two_factor(one_time_code(secret))["recovery_codes"]
+        sdk.logout()
+        self.assertEqual(sdk.login(name, password, first[0])["recovery_codes_left"], len(first) - 1)
+        second = sdk.renew_recovery_codes(password)["recovery_codes"]
+        self.assertNotEqual(sorted(second), sorted(first))
+        sdk.logout()
+        self.refused("bad_code", lambda: sdk.login(name, password, first[1]))
+        self.assertEqual(sdk.login(name, password, second[0])["recovery_codes_left"], len(second) - 1)
+
+    def test_a_pin_session_of_the_screen(self):
+        name, password = self.new_user("operator")
+        user = SynwaveClient(self.url)
+        user.login(name, password)
+        pin = f"{secrets.randbelow(10**8):08d}"
+        self.refused("bad_pin", lambda: user.set_pin(password, "12"))
+        user.set_pin(password, pin)
+        with self.assertRaises(ApiError) as raised:
+            user.pin_login(name, pin)  # a person is not the screen
+        self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
+        screen = self.admin()
+        self.refused("bad_credentials", lambda: screen.pin_login(name, f"{(int(pin) + 1) % 10**8:08d}"))
+        answer = screen.pin_login(name, pin)
+        self.assertEqual((answer["actor"], answer["role"]), (name, "operator"))
+        self.assertEqual(screen.me()["actor"], "root")
+        session = SynwaveClient(self.url, token=answer["token"])
+        me = session.me()
+        self.assertEqual(me["actor"], name)
+        self.assertNotIn("transmit", me["permissions"])
+        session.logout()
+        user.set_pin(password, None)
+        self.refused("bad_credentials", lambda: screen.pin_login(name, pin))
+
     def test_updates_by_package_and_from_github(self):
         admin = self.admin()
         self.assertTrue(admin.updates()["simulated"])
@@ -298,7 +363,10 @@ class ServerTest(unittest.TestCase):
         maintenance = (source / "maintenance.ts").read_text(encoding="utf-8")
         routes |= {(method.upper(), "/admin/system" + path.rstrip("/"))
                    for method, path in re.findall(r'\broute\("(get|post)", "([^"]+)"', maintenance)}
-        self.assertGreaterEqual(len(routes), 22)
+        nodes = (source / "nodeRoutes.ts").read_text(encoding="utf-8")
+        routes |= {("GET", "/nodes" + path.rstrip("/")) for path in re.findall(r'router\.get\("([^"]+)"', nodes)}
+        routes |= {("POST", "/nodes" + path) for path in re.findall(r'\border\("([^"]+)"', nodes)}
+        self.assertGreaterEqual(len(routes), 25)
 
         sent = []
 
@@ -318,6 +386,12 @@ class ServerTest(unittest.TestCase):
             sdk.setup_two_factor("p")
             sdk.confirm_two_factor("000000")
             sdk.stop_two_factor("p")
+            sdk.renew_recovery_codes("p")
+            sdk.set_pin("p", "123456")
+            sdk.pin_login("u", "123456")
+            sdk.nodes()
+            sdk.enrol_node("n", "f")
+            sdk.remove_node("n")
             sdk.server_info()
             sdk.server_logs()
             sdk.diagnostics()
@@ -348,7 +422,7 @@ class ServerTest(unittest.TestCase):
             pattern = "^" + re.sub(r":\w+", "[^/]+", path) + "$"
             return any(method == used and re.match(pattern, url) for used, url in sent)
 
-        missing = [f"{method} {path}" for method, path in sorted(routes) if not covered(method, path) and not NOT_COVERED.search(path)]
+        missing = [f"{method} {path}" for method, path in sorted(routes) if not covered(method, path)]
         self.assertEqual(missing, [], "a route of the server has no client call")
 
 

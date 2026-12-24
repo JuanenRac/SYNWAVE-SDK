@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients set the own PIN for the screen of the equipment and ask for a PIN session (`set_pin`/`setPin`, `pin_login`/`pinLogin`). They need a SYNWAVE-SERVER that has the routes and is set to accept PINs.
+- Both clients renew the recovery codes of the second factor (`renew_recovery_codes`/`renewRecoveryCodes`). They need a SYNWAVE-SERVER that has the route.
+- Tests of both clients against a real server for the nodes (read, enrol, remove and their refusals) and for signing in with a recovery code; the check that every account route has a client call now includes the nodes.
+
 - Both clients: read and set the stored ceiling of the output level (`level_ceiling()` / `set_level_ceiling()`, `levelCeiling()` / `setLevelCeiling()`); shared lists with the permission `level_ceiling`.
 
 - Both clients renew the time without a time reference (`renew_holdover`/`renewHoldover`): an order of a person, FM only, with a confirmation. It arms and starts nothing.

@@ -580,6 +580,31 @@ export class SynwaveClient {
     return this.machine("POST", "/auth/two-factor/confirm", { code }) as Promise<{ recovery_codes?: string[] }>;
   }
 
+  /**
+   * Other recovery codes, shown only now; the old ones stop working. Needs the second factor on. A recovery code is given
+   * to `login` as the code when the application of the codes is not at hand, once each.
+   */
+  renewRecoveryCodes(password: string): Promise<{ recovery_codes: string[] }> {
+    return this.machine("POST", "/auth/two-factor/recovery", { password }) as Promise<{ recovery_codes: string[] }>;
+  }
+
+  /**
+   * Set the own PIN (6 to 12 digits) for the screen of the equipment, or remove it with null. Needs the password. The
+   * server refuses a new PIN with `reason` = `panel_pin_off` unless it is set to accept PINs.
+   */
+  async setPin(password: string, pin: string | null): Promise<void> {
+    await this.machine("POST", "/auth/pin", { password, pin });
+  }
+
+  /**
+   * A short session for a person at the screen of the equipment, asked with the token of the screen (this client), which
+   * keeps its own. Use `token` of the answer in another client. The session reaches `/api/v1` and `logout` only, and never
+   * arms, transmits or administers.
+   */
+  pinLogin(user: string, pin: string): Promise<{ token: string; expires_at: string; actor: string; role: Role }> {
+    return this.machine("POST", "/auth/pin-login", { user, pin }) as Promise<{ token: string; expires_at: string; actor: string; role: Role }>;
+  }
+
   async stopTwoFactor(password: string): Promise<void> {
     await this.machine("POST", "/auth/two-factor/off", { password });
   }

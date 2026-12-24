@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技术栈 | Python 3.11+, TypeScript |
 | 目标环境 | 第三方程序 |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 200 (`unittest`, `node --test`) |
+| 测试 | 205 (`unittest`, `node --test`) |
 
 ## 📡 项目简介
 

@@ -51,7 +51,7 @@ test("accounts, the second factor, users, backup and updates against the server"
   const server = spawn(process.execPath, ["dist/server.mjs"], {
     cwd: SERVER_DIR,
     stdio: ["ignore", "ignore", "inherit"],
-    env: { ...env, SYNWAVE_PORT: String(port), SYNWAVE_DATA_DIR: join(folder, "data"), SYNWAVE_SECURITY_FILE: join(folder, "security.json") },
+    env: { ...env, SYNWAVE_PORT: String(port), SYNWAVE_DATA_DIR: join(folder, "data"), SYNWAVE_SECURITY_FILE: join(folder, "security.json"), SYNWAVE_PANEL_PIN: "1" },
   });
   t.after(async () => {
     const gone = new Promise((done) => server.once("exit", done));
@@ -95,7 +95,19 @@ test("accounts, the second factor, users, backup and updates against the server"
   await assert.rejects(user.login("maria", password), refused("code_required"));
   await user.login("maria", password, oneTimeCode(secret, 1));
   assert.equal((await user.account()).two_factor, true);
+  const { recovery_codes } = await user.renewRecoveryCodes(password);
+  await user.logout();
+  await user.login("maria", password, recovery_codes[0]);
+  await assert.rejects(new SynwaveClient(url).login("maria", password, recovery_codes[0]), refused("bad_code"));
   await user.stopTwoFactor(password);
+  // The PIN of the screen: the screen asks with its own token and the answer is a short session of the person.
+  const pin = String(randomBytes(4).readUInt32BE() % 100_000_000).padStart(8, "0");
+  await user.setPin(password, pin);
+  const session = await admin.pinLogin("maria", pin);
+  assert.equal(session.actor, "maria");
+  await new SynwaveClient(url, session.token).logout();
+  await user.setPin(password, null);
+  await assert.rejects(admin.pinLogin("maria", pin), refused("bad_credentials"));
   await user.changePassword(password, `${password}-new`);
   await admin.changeUser("maria", { resetTwoFactor: true });
 
@@ -112,6 +124,20 @@ test("accounts, the second factor, users, backup and updates against the server"
   assert.ok(Array.isArray(((await admin.serverLogs()) as { entries: unknown[] }).entries));
   assert.equal(((await admin.diagnostics()) as { format: string }).format, "synwave-diagnostics/1");
   await assert.rejects(admin.restartServer(true), refused("restart_disabled"));
+
+  // The nodes: discovered and simulated; enrolling and removing need the administrator and a confirmation.
+  type Nodes = { simulated: boolean; nodes: { node_id: string; fingerprint: string; enrolled: boolean; status: string }[] };
+  const listed = (await admin.nodes()) as Nodes;
+  assert.equal(listed.simulated, true);
+  const { node_id, fingerprint, status } = listed.nodes[0]!;
+  assert.equal(status, "discovered");
+  await assert.rejects(admin.enrolNode(node_id, fingerprint), refused("confirmation_missing"));
+  await assert.rejects(admin.enrolNode(node_id, "00000000", true), refused("fingerprint_mismatch"));
+  const enrolled = (await admin.enrolNode(node_id, fingerprint, true)) as Nodes;
+  assert.equal(enrolled.nodes.find((node) => node.node_id === node_id)?.enrolled, true);
+  await assert.rejects(admin.removeNode(node_id), refused("confirmation_missing"));
+  const removed = (await admin.removeNode(node_id, true)) as Nodes;
+  assert.equal(removed.nodes.find((node) => node.node_id === node_id)?.enrolled, false);
 
   // Both ways of updating are off unless they are switched on.
   const updates = (await admin.updates()) as { upload: boolean; github: boolean };
