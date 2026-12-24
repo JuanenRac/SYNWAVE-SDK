@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - Both clients read what the screen of the equipment needs before anybody signs in (`panel`) and keep a PIN session open while somebody is there (`pin_touch`/`pinTouch`). They need a SYNWAVE-SERVER that has the routes.
+- Both clients switch a fault of the simulated subsystem on or off (`set_simulator_fault`/`setSimulatorFault`), only on a server started with `SYNWAVE_SIMULATOR_CONTROL=1` and for a role that may simulate, and read the figures of `/metrics` with their own token (`metrics`). No equipment is touched.
 - Both clients read the state of the multiplex of the DAB chain service, apply a new one with a confirmation and go back (`dab_multiplex`/`dabMultiplex`, `apply_dab_multiplex`/`applyDabMultiplex`, `revert_dab_multiplex`/`revertDabMultiplex`). They need a SYNWAVE-SERVER that has the routes and is set up for it. Simulation only.
 - The TypeScript test against the server draws its PIN without bias.
 - Both clients set the own PIN for the screen of the equipment and ask for a PIN session (`set_pin`/`setPin`, `pin_login`/`pinLogin`). They need a SYNWAVE-SERVER that has the routes and is set to accept PINs.

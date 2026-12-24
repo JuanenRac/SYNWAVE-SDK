@@ -31,9 +31,7 @@ COMMAND_SCHEMA = os.path.join(CORE, "schemas", "command.schema.json")
 METHODS = ("get", "post", "put", "patch", "delete")
 # Routes of the contract that the SDK does not cover yet. A new route in the contract that is in neither the
 # client nor this set fails the test, so the SDK cannot fall behind the contract unnoticed.
-NOT_COVERED = {
-    "setSimulatorFault": "simulator control, not part of the public client",
-}
+NOT_COVERED = {}
 SKIP_MESSAGE = "the OpenAPI contract is not next to this repository (SYNWAVE-CORE or SYNWAVE-SERVER); contract test skipped"
 
 
@@ -155,6 +153,7 @@ def calls(sdk):
         ("getDabMultiplex", lambda: sdk.dab_multiplex()),
         ("applyDabMultiplex", lambda: sdk.apply_dab_multiplex("[ensemble]", True)),
         ("revertDabMultiplex", lambda: sdk.revert_dab_multiplex(True)),
+        ("setSimulatorFault", lambda: sdk.set_simulator_fault("fan_failure", True)),
         ("inhibitRf", lambda: sdk.inhibit_rf("test")),
         ("requestArm", lambda: sdk.arm_request("LOAD", 0, "boot-1")),
         ("requestActivate", lambda: sdk.activate_request("a-1", "sha256:0")),
@@ -293,9 +292,12 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(set(NOT_COVERED) - in_contract, set(), "NOT_COVERED names a route that is no longer in the contract")
         self.assertEqual(covered - in_contract, set(), "a client call reaches a route that is not in the contract")
 
-    def test_no_call_of_the_client_reaches_the_simulator_or_a_transmit_route(self):
-        paths = {request["path"] for _e, requests in self.run_all() for request in requests}
-        self.assertFalse([p for p in paths if "/sim/" in p or "transmit" in p.lower() and "/transmitter" not in p])
+    def test_only_the_fault_call_reaches_the_simulator_and_no_call_a_transmit_route(self):
+        done = self.run_all()
+        simulator = [expected for expected, requests in done if "/sim/" in requests[-1]["path"]]
+        self.assertEqual(simulator, ["setSimulatorFault"])
+        paths = {request["path"] for _e, requests in done for request in requests}
+        self.assertFalse([p for p in paths if "transmit" in p.lower() and "/transmitter" not in p])
 
 
 if __name__ == "__main__":

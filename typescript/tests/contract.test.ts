@@ -26,9 +26,7 @@ const COMMAND_SCHEMA = join(CORE, "schemas", "command.schema.json");
 const METHODS = ["get", "post", "put", "patch", "delete"];
 // Routes of the contract that the SDK does not cover yet. A new route in the contract that is in neither the
 // client nor this object fails the test, so the SDK cannot fall behind the contract unnoticed.
-const NOT_COVERED: Record<string, string> = {
-  setSimulatorFault: "simulator control, not part of the public client",
-};
+const NOT_COVERED: Record<string, string> = {};
 const SKIP_MESSAGE = "the OpenAPI contract is not next to this repository (SYNWAVE-CORE or SYNWAVE-SERVER); contract test skipped";
 
 interface Operation {
@@ -158,6 +156,7 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["getDabMultiplex", () => sdk.dabMultiplex()],
     ["applyDabMultiplex", () => sdk.applyDabMultiplex("[ensemble]", true)],
     ["revertDabMultiplex", () => sdk.revertDabMultiplex(true)],
+    ["setSimulatorFault", () => sdk.setSimulatorFault("fan_failure", true)],
     ["inhibitRf", () => sdk.inhibitRf("test")],
     ["requestArm", () => sdk.armRequest("LOAD", { configGeneration: 0, bootId: "boot-1" })],
     ["requestActivate", () => sdk.activateRequest("a-1", "sha256:0")],
@@ -329,8 +328,10 @@ test("the client covers every route of the contract", async (t) => {
   assert.deepEqual([...covered].filter((id) => !inContract.has(id)), [], "a client call reaches a route that is not in the contract");
 });
 
-test("no call of the client reaches the simulator or a transmit route", async (t) => {
+test("only the fault call reaches the simulator and no call a transmit route", async (t) => {
   if (skipWithoutContract(t)) return;
-  const paths = new Set((await runAll()).map(([, request]) => request.path));
-  assert.deepEqual([...paths].filter((p) => p.includes("/sim/") || (p.toLowerCase().includes("transmit") && !p.includes("/transmitter"))), []);
+  const done = await runAll();
+  assert.deepEqual(done.filter(([, request]) => request.path.includes("/sim/")).map(([expected]) => expected), ["setSimulatorFault"]);
+  const paths = new Set(done.map(([, request]) => request.path));
+  assert.deepEqual([...paths].filter((p) => p.toLowerCase().includes("transmit") && !p.includes("/transmitter")), []);
 });

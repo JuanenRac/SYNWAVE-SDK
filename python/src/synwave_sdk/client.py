@@ -567,6 +567,25 @@ class SynwaveClient:
             body["parameters"] = parameters
         return self._request("POST", "/api/v1" + path, body)["data"]
 
+    def set_simulator_fault(self, fault: str, active: bool, command_id: str | None = None) -> dict:
+        """Switch a fault of the simulated subsystem on or off, for tests; the answer lists the `faults` now on.
+        Simulator only: the route exists only on a server started with `SYNWAVE_SIMULATOR_CONTROL=1` (else NOT_FOUND),
+        and takes the permission `simulate`. No equipment is touched."""
+        return self._command("/sim/faults", "sim.fault", "simulator", None, {"fault": fault, "active": active},
+                             command_id)
+
+    def metrics(self, metrics_token: str) -> str:
+        """The figures of the server (`GET /metrics`) in the text format of Prometheus. It takes its own token, the one
+        whose SHA-256 the server holds in `SYNWAVE_METRICS_TOKEN_SHA256`, and never sends the token of this client.
+        Without that variable there is no such route and the call raises `ApiError`."""
+        request = Request(self.base_url + "/metrics", headers={"Accept": "text/plain"}, method="GET")
+        request.add_unredirected_header("Authorization", "Bearer " + metrics_token)
+        try:
+            with urlopen(request, timeout=self.timeout) as response:
+                return response.read().decode("utf-8")
+        except HTTPError as refusal:
+            raise _api_error(refusal) from None
+
     # The programme and RDS. None of these calls arms, enables, unmutes or mutes the transmitter; the server decides who may
     # make each change.
 

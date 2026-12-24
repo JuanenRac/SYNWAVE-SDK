@@ -15,3 +15,9 @@ The clients cover the routes of SYNWAVE-SERVER under `/api/v1` for the readings 
 | `write_settings`, `rollback_settings` | `writeSettings`, `rollbackSettings` | change the settings, or go back to the values before the last change |
 
 A change is applied whole or not at all; the `ApiError` says why in `details["errors"]`. A change that is not live needs `confirm`, and no setting arms or starts a transmission. The items of kind `telemetry` of the event follower also carry `fm` and `dab`.
+
+## Simulator faults and metrics
+
+`set_simulator_fault(fault, active)` / `setSimulatorFault` switches one fault of the simulated subsystem on or off, to try how a client answers to it (`fault` is one of `SimulatorFault` in the contract, for example `fan_failure` or `high_vswr`). It serves only against the simulator: the server offers the route when it is started with `SYNWAVE_SIMULATOR_CONTROL=1` (otherwise `NOT_FOUND`), and it takes the permission `simulate`. No equipment is touched.
+
+`metrics(token)` reads `GET /metrics`, the figures of the server in the text format of Prometheus. The route has its own token: the server keeps its SHA-256 in `SYNWAVE_METRICS_TOKEN_SHA256`, that token opens nothing else, and the token of the client is not sent. Without the variable there is no such route and the call raises `ApiError`.
