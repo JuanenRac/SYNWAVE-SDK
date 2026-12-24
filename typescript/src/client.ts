@@ -178,6 +178,24 @@ export class SynwaveClient {
     return this.data("/telemetry/dab");
   }
 
+  /** Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`). */
+  dabMultiplex(): Promise<unknown> {
+    return this.data("/dab/multiplex");
+  }
+
+  /**
+   * Hand the text of `multiplex.conf` to the DAB chain service; pass `confirm` true only after the person confirmed it.
+   * The answer says pending: read `dabMultiplex()` for the result. Simulation; nothing is transmitted.
+   */
+  applyDabMultiplex(multiplex: string, confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/dab/multiplex", "multiplex.apply", "multiplex", reason, { multiplex, confirm }, commandId);
+  }
+
+  /** Go back to the multiplex that ran before the last one kept, with the same confirmation. */
+  revertDabMultiplex(confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason, { confirm }, commandId);
+  }
+
   /** Names, units, ranges and default limits of every `metric_id` a reading may carry. */
   quantityCatalog(): Promise<unknown> {
     return this.data("/telemetry/catalog");
