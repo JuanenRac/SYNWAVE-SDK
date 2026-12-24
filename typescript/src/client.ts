@@ -174,6 +174,29 @@ export class SynwaveClient {
     return this.data("/history/export" + (text === "" ? "" : "?" + text));
   }
 
+  /** State of the link with the RF analyzer, its channel figures and the DAB `mask`; `reading` is null when it does not answer. Levels are relative and uncalibrated. */
+  analyzer(): Promise<unknown> {
+    return this.data("/analyzer");
+  }
+
+  analyzerSpectrum(): Promise<unknown> {
+    return this.data("/analyzer/spectrum");
+  }
+
+  analyzerWaterfall(): Promise<unknown> {
+    return this.data("/analyzer/waterfall");
+  }
+
+  /** FM figures of the analyzer: deviation, pilot, composite spectrum and RDS. */
+  analyzerFm(): Promise<unknown> {
+    return this.data("/analyzer/fm");
+  }
+
+  /** DAB figures of the analyzer: synchronisation, occupancy, MER, mask and multiplex. */
+  analyzerDab(): Promise<unknown> {
+    return this.data("/analyzer/dab");
+  }
+
   /** The settings in force (`values`), their `generation`, `rf_off` and `can_rollback`. */
   settings(): Promise<unknown> {
     return this.data("/settings");

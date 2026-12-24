@@ -11,6 +11,7 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Both clients read the RF analyzer through the server: state, spectrum, waterfall, FM and DAB figures (`analyzer`, `analyzer_spectrum` / `analyzerSpectrum` and the rest). Levels are relative and uncalibrated.
 - Both clients read the FM and DAB snapshots and the catalog of quantities, query and export the history of the readings, and read, change and roll back the settings (`fm_telemetry` / `fmTelemetry`, `history`, `export_history` / `exportHistory`, `write_settings` / `writeSettings`, `rollback_settings` / `rollbackSettings` and the rest). The telemetry items of the event follower carry the FM and DAB snapshots. The readings of the server are simulated and marked as such; none of these calls touches the transmitter.
 - Both clients list and close the own sessions and, for an administrator, list every session, read what each role may do and sign a user out. All of this needs a SYNWAVE-SERVER that has the routes.
 - `nodes`, `enrol_node` and `remove_node` (Python) and `nodes`, `enrolNode` and `removeNode` (TypeScript) read the nodes of the unit and enrol or remove one with `confirm`. They need a SYNWAVE-SERVER that has the routes. None of them touches the transmitter.

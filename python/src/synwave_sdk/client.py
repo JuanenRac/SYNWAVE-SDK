@@ -163,6 +163,25 @@ class SynwaveClient:
             query["to"] = end
         return self._data("/history/export" + ("?" + urlencode(query) if query else ""))
 
+    def analyzer(self) -> dict:
+        """State of the link with the RF analyzer, its channel figures and the DAB `mask`. `reading` is None when it does
+        not answer. Levels are relative and uncalibrated."""
+        return self._data("/analyzer")
+
+    def analyzer_spectrum(self) -> dict:
+        return self._data("/analyzer/spectrum")
+
+    def analyzer_waterfall(self) -> dict:
+        return self._data("/analyzer/waterfall")
+
+    def analyzer_fm(self) -> dict:
+        """FM figures of the analyzer: deviation, pilot, composite spectrum and RDS."""
+        return self._data("/analyzer/fm")
+
+    def analyzer_dab(self) -> dict:
+        """DAB figures of the analyzer: synchronisation, occupancy, MER, mask and multiplex."""
+        return self._data("/analyzer/dab")
+
     def settings(self) -> dict:
         """The settings in force (`values`), their `generation`, `rf_off` and `can_rollback`."""
         return self._data("/settings")
