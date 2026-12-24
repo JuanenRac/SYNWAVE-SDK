@@ -36,10 +36,39 @@ class ApiError(Exception):
         return found if isinstance(found, str) else ""
 
     @property
+    def licensed_limit_db(self) -> float | None:
+        """The licensed limit of the output level, when a level above it was refused (`reason` = `above_licensed_limit`);
+        None otherwise. Nothing of the refused change was applied."""
+        found = self.details.get("licensed_limit_db")
+        return found if self.reason == "above_licensed_limit" and type(found) in (int, float) else None
+
+    @property
+    def setting_errors(self) -> list[dict]:
+        """Why each setting of a refused change was refused (`setting`, `code`, `reason`); empty otherwise."""
+        found = self.details.get("errors")
+        return [item for item in found if isinstance(item, dict)] if isinstance(found, list) else []
+
+    @property
     def blockers(self) -> list[str]:
         """The safety conditions that do not hold, when the server answered INTERLOCK_OPEN (423); empty otherwise."""
         found = self.details.get("blockers")
         return [str(item) for item in found] if isinstance(found, list) else []
+
+
+# The channel modes the server accepts for a station; which of them a codec takes is in the report of `stations()`.
+CHANNEL_MODES = ("stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo")
+# The functions of the multiplex editor that can be switched off.
+STATION_SWITCHES = ("edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels")
+
+
+def channel_modes(view: object, codec: str) -> list[str]:
+    """The channel modes the station service takes for `codec` (`dab+` or `dab`), from the answer of `stations()`.
+    Empty when the service does not say: then `channel_mode` must not be sent, and the audio goes out as the service
+    makes it (stereo)."""
+    report = view.get("report") if isinstance(view, dict) else None
+    modes = report.get("channel_modes") if isinstance(report, dict) else None
+    found = modes.get(codec) if isinstance(modes, dict) else None
+    return [mode for mode in found if mode in CHANNEL_MODES] if isinstance(found, list) else []
 
 
 def mute_status(view: object) -> str:
@@ -678,6 +707,98 @@ class SynwaveClient:
     def set_power_limit(self, base_revision: int, max_level_db: float | None) -> dict:
         """The licensed limit of the output level (-60 to 0 dB, or None for none); permission `level_ceiling`."""
         return self._machine("POST", "/power/limit", {"base_revision": base_revision, "max_level_db": max_level_db})
+
+    # The DAB+ streaming stations and their multiplex: routes of the server, not under /api/v1. Software with real audio
+    # on the computer of the server; none of these calls reaches a transmitter. Changing needs `configure` or `administer`.
+
+    def stations(self) -> dict:
+        """`enabled` (a station service is set up), its `report` (None otherwise) and the `switches` of the editor."""
+        return self._stations("GET", "")
+
+    def station_levels(self) -> dict:
+        """Only the levels of the stations, for a meter that asks often: `enabled` and `report`."""
+        return self._stations("GET", "/levels")
+
+    def set_station_switches(self, switches: dict) -> dict:
+        """Turn functions of the editor on or off (see `STATION_SWITCHES`); what is not named stays. An order of a
+        function that is off is refused with `reason` = `feature_off` and `details["feature"]`."""
+        return self._stations("POST", "/switches", switches)
+
+    def add_station(self, station: dict) -> dict:
+        """Add a station. Send `channel_mode` only when `channel_modes()` lists it for the codec, and `sbr` only when the
+        report says `sbr_available`. A refusal has `reason` = `station_not_accepted` and `details["field"]`."""
+        return self._stations("POST", "", station)
+
+    def change_station(self, station_id: int, changes: dict) -> dict:
+        return self._stations("POST", f"/{int(station_id)}", changes)
+
+    def remove_station(self, station_id: int) -> dict:
+        return self._stations("POST", f"/{int(station_id)}/delete", {})
+
+    def monitor_station(self, station_id: int | None) -> dict:
+        """Play one station on the computer of the service, or none with None (never refused)."""
+        return self._stations("POST", "/monitor", {"station": station_id})
+
+    def set_ensemble(self, ensemble: dict) -> dict:
+        """Name the multiplex: `label`, `short_label`, `id`, `ecc`; what is not named stays."""
+        return self._stations("POST", "/ensemble", ensemble)
+
+    def set_station_output(self, running: bool) -> dict:
+        """Start or stop the encoders and the multiplexer (ETI and EDI, no RF). Stopping is never refused."""
+        return self._stations("POST", "/output", {"running": running})
+
+    def order_stations(self, station_ids: list) -> dict:
+        return self._stations("POST", "/order", {"ids": station_ids})
+
+    def station_setup(self, action: str, name: str | None = None, to: str | None = None, overwrite: bool = False) -> dict:
+        """Saved multiplexes: `save`, `load`, `delete` (`name`), `duplicate` (`name` to `to`) or `new` (an empty one)."""
+        body: dict = {"action": action}
+        if name is not None:
+            body["name"] = name
+        if to is not None:
+            body["to"] = to
+        if overwrite:
+            body["overwrite"] = True
+        return self._stations("POST", "/setups", body)
+
+    def preview_station(self, station_id: int | None = None, url: str | None = None) -> dict:
+        """Try a station or a stream address without putting it on air; with neither, stop (never refused)."""
+        body: dict = {}
+        if station_id is not None:
+            body["station"] = station_id
+        if url is not None:
+            body["url"] = url
+        return self._stations("POST", "/preview", body)
+
+    def station_logo(self, station_id: int) -> bytes:
+        """The picture of a station; `ApiError` NOT_FOUND when it has none."""
+        with self._open(f"/api/stations/{int(station_id)}/logo", self.timeout) as response:
+            return response.read()
+
+    def upload_station_logo(self, station_id: int, picture: bytes) -> dict:
+        """A PNG, JPEG, GIF or WebP picture of at most 2 MB."""
+        return self._machine("POST", f"/stations/{int(station_id)}/logo", raw=picture, timeout=self._slow())
+
+    def remove_station_logo(self, station_id: int) -> dict:
+        return self._stations("POST", f"/{int(station_id)}/logo/delete", {})
+
+    def listen_station(self, station_id: int, timeout: float = 15.0):
+        """The audio of a station while it is read: 16 bit PCM, 48 kHz, stereo (0 is the stream under test). It answers
+        an open response: read it in pieces and close it (`with`)."""
+        return self._open(f"/api/stations/{int(station_id)}/listen", timeout)
+
+    def _stations(self, method: str, path: str, body: dict | None = None) -> dict:
+        # The server waits up to 10 s for the station service.
+        return self._machine(method, "/stations" + path, body, timeout=max(self.timeout, 15.0))
+
+    def _open(self, path: str, timeout: float):
+        request = Request(self.base_url + path, method="GET")
+        if self._token is not None:
+            request.add_unredirected_header("Authorization", "Bearer " + self._token)
+        try:
+            return urlopen(request, timeout=timeout)
+        except HTTPError as refusal:
+            raise _api_error(refusal) from None
 
     # Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
 

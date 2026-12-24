@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | Python 3.11+, TypeScript |
 | Target | Third-party programs |
 | License | GPL-3.0-or-later |
-| Tests | 214 (`unittest`, `node --test`) |
+| Tests | 224 (`unittest`, `node --test`) |
 
 ## 📡 What it is
 
@@ -63,7 +63,7 @@ They only use what SYNWAVE-SERVER publishes, with the contracts of SYNWAVE-CORE.
 
 ## 🔧 What is here today
 
-A Python client and a TypeScript client with a token: health, information, who you are, readings, alarms and events, configuration transactions, a follower of the WebSocket of events that reconnects without losing events, and the orders to mute the RF output, acknowledge an alarm and clear a fault. Server refusals arrive as errors with their code. No call arms or transmits. Tests included. Both clients also read the state of a mute request: requested, confirmed, not confirmed or unknown. They also cover signing in, users, one-time codes, backups, program updates (with their two confirmation steps) and the server panel. Both also read the FM and DAB snapshots and the catalog of quantities, query and export the history of the readings, read, change and roll back the settings, list and close sessions, read, enrol and remove nodes, read the RF analyzer through the server (levels relative and uncalibrated) and read the notification channels and queue a test notice. The readings of the server are simulated and marked as such. Both also handle the data sources of the RDS texts and the output level timetable (simulation only).
+A Python client and a TypeScript client with a token: health, information, who you are, readings, alarms and events, configuration transactions, a follower of the WebSocket of events that reconnects without losing events, and the orders to mute the RF output, acknowledge an alarm and clear a fault. Server refusals arrive as errors with their code. No call arms or transmits. Tests included. Both clients also read the state of a mute request: requested, confirmed, not confirmed or unknown. They also cover signing in, users, one-time codes, backups, program updates (with their two confirmation steps) and the server panel. Both also read the FM and DAB snapshots and the catalog of quantities, query and export the history of the readings, read, change and roll back the settings, list and close sessions, read, enrol and remove nodes, read the RF analyzer through the server (levels relative and uncalibrated) and read the notification channels and queue a test notice. The readings of the server are simulated and marked as such. Both also handle the data sources of the RDS texts and the output level timetable (simulation only). Both also handle the DAB+ streaming stations of the server and their multiplex (software with real audio, no RF), and give the licensed limit when a level above it is refused ([STATIONS.md](docs/STATIONS.md)).
 
 ## 📸 Screenshots
 

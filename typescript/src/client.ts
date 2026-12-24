@@ -10,6 +10,29 @@ import type { Role } from "./shared.ts";
 // The lists of states, codes and permissions of SYNWAVE-CORE.
 export * from "./shared.ts";
 
+/** The channel modes the server accepts for a station; which of them a codec takes is in the report of `stations()`. */
+export const CHANNEL_MODES = ["stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo"] as const;
+export type ChannelMode = (typeof CHANNEL_MODES)[number];
+/** The functions of the multiplex editor that can be switched off. */
+export const STATION_SWITCHES = ["edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels"] as const;
+export type StationSwitch = (typeof STATION_SWITCHES)[number];
+export type Codec = "dab+" | "dab";
+
+export interface StationsView {
+  enabled: boolean;
+  report: Record<string, unknown> | null;
+  switches: Record<StationSwitch, boolean>;
+}
+
+/**
+ * The channel modes the station service takes for `codec`, from the answer of `stations()`. Empty when the service does not
+ * say: then `channel_mode` must not be sent, and the audio goes out as the service makes it (stereo).
+ */
+export function channelModes(view: unknown, codec: Codec): ChannelMode[] {
+  const modes = (view as { report?: { channel_modes?: Record<string, unknown> } } | null | undefined)?.report?.channel_modes?.[codec];
+  return Array.isArray(modes) ? modes.filter((mode): mode is ChannelMode => (CHANNEL_MODES as readonly unknown[]).includes(mode)) : [];
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -25,6 +48,21 @@ export class ApiError extends Error {
   /** Why an account, backup or update route refused (`code_required`, `bad_code`, `disabled` and so on); empty otherwise. */
   get reason(): string {
     return typeof this.details.reason === "string" ? this.details.reason : "";
+  }
+
+  /**
+   * The licensed limit of the output level, when a level above it was refused (`reason` = `above_licensed_limit`); undefined
+   * otherwise. Nothing of the refused change was applied.
+   */
+  get licensedLimitDb(): number | undefined {
+    const found = this.details.licensed_limit_db;
+    return this.reason === "above_licensed_limit" && typeof found === "number" ? found : undefined;
+  }
+
+  /** Why each setting of a refused change was refused; empty otherwise. */
+  get settingErrors(): { setting: string; code: string; reason: string }[] {
+    const found = this.details.errors;
+    return Array.isArray(found) ? found.filter((item) => typeof item === "object" && item !== null) as { setting: string; code: string; reason: string }[] : [];
   }
 
   /** The safety conditions that do not hold, when the server answered INTERLOCK_OPEN (423); empty otherwise. */
@@ -523,6 +561,113 @@ export class SynwaveClient {
   /** The licensed limit of the output level (-60 to 0 dB, or null for none); permission `level_ceiling`. */
   setPowerLimit(baseRevision: number, maxLevelDb: number | null): Promise<unknown> {
     return this.machine("POST", "/power/limit", { base_revision: baseRevision, max_level_db: maxLevelDb });
+  }
+
+  // The DAB+ streaming stations and their multiplex: routes of the server, not under /api/v1. Software with real audio on the
+  // computer of the server; none of these calls reaches a transmitter. Changing needs `configure` or `administer`.
+
+  /** `enabled` (a station service is set up), its `report` (null otherwise) and the `switches` of the editor. */
+  stations(): Promise<StationsView> {
+    return this.stationsCall("GET", "") as Promise<StationsView>;
+  }
+
+  /** Only the levels of the stations, for a meter that asks often: `enabled` and `report`. */
+  stationLevels(): Promise<unknown> {
+    return this.stationsCall("GET", "/levels");
+  }
+
+  /** Turn functions of the editor on or off; what is not named stays. An order of one that is off is refused (`feature_off`). */
+  setStationSwitches(switches: Partial<Record<StationSwitch, boolean>>): Promise<unknown> {
+    return this.stationsCall("POST", "/switches", switches);
+  }
+
+  /**
+   * Add a station. Send `channel_mode` only when `channelModes()` lists it for the codec, and `sbr` only when the report says
+   * `sbr_available`. A refusal has `reason` = `station_not_accepted` and `details.field`.
+   */
+  addStation(station: object): Promise<unknown> {
+    return this.stationsCall("POST", "", station);
+  }
+
+  changeStation(stationId: number, changes: object): Promise<unknown> {
+    return this.stationsCall("POST", `/${encodeURIComponent(stationId)}`, changes);
+  }
+
+  removeStation(stationId: number): Promise<unknown> {
+    return this.stationsCall("POST", `/${encodeURIComponent(stationId)}/delete`, {});
+  }
+
+  /** Play one station on the computer of the service, or none with null (never refused). */
+  monitorStation(stationId: number | null): Promise<unknown> {
+    return this.stationsCall("POST", "/monitor", { station: stationId });
+  }
+
+  /** Name the multiplex: `label`, `short_label`, `id`, `ecc`; what is not named stays. */
+  setEnsemble(ensemble: object): Promise<unknown> {
+    return this.stationsCall("POST", "/ensemble", ensemble);
+  }
+
+  /** Start or stop the encoders and the multiplexer (ETI and EDI, no RF). Stopping is never refused. */
+  setStationOutput(running: boolean): Promise<unknown> {
+    return this.stationsCall("POST", "/output", { running });
+  }
+
+  orderStations(stationIds: number[]): Promise<unknown> {
+    return this.stationsCall("POST", "/order", { ids: stationIds });
+  }
+
+  /** Saved multiplexes: `save`, `load`, `delete` (`name`), `duplicate` (`name` to `to`) or `new` (an empty one). */
+  stationSetup(action: "save" | "load" | "delete" | "duplicate" | "new",
+    options: { name?: string; to?: string; overwrite?: boolean } = {}): Promise<unknown> {
+    return this.stationsCall("POST", "/setups", { action, ...options });
+  }
+
+  /** Try a station or a stream address without putting it on air; with neither, stop (never refused). */
+  previewStation(source: { station?: number; url?: string } = {}): Promise<unknown> {
+    return this.stationsCall("POST", "/preview", source);
+  }
+
+  /** The picture of a station; `ApiError` NOT_FOUND when it has none. */
+  async stationLogo(stationId: number): Promise<Uint8Array> {
+    const response = await this.open(`/api/stations/${encodeURIComponent(stationId)}/logo`, AbortSignal.timeout(15_000));
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  /** A PNG, JPEG, GIF or WebP picture of at most 2 MB. */
+  uploadStationLogo(stationId: number, picture: Uint8Array<ArrayBuffer>): Promise<unknown> {
+    return this.machine("POST", `/stations/${encodeURIComponent(stationId)}/logo`, undefined, { raw: picture, timeoutMs: SLOW_MS });
+  }
+
+  removeStationLogo(stationId: number): Promise<unknown> {
+    return this.stationsCall("POST", `/${encodeURIComponent(stationId)}/logo/delete`, {});
+  }
+
+  /**
+   * The audio of a station: 16 bit PCM, 48 kHz, stereo (0 is the stream under test). The body is a stream that lasts until
+   * it is cancelled or `signal` aborts; `signal` also limits the wait for the answer.
+   */
+  async listenStation(stationId: number, signal?: AbortSignal): Promise<ReadableStream<Uint8Array>> {
+    const waiting = new AbortController();
+    const timer = setTimeout(() => waiting.abort(new DOMException("no answer", "TimeoutError")), 15_000);
+    try {
+      const response = await this.open(`/api/stations/${encodeURIComponent(stationId)}/listen`,
+        signal === undefined ? waiting.signal : AbortSignal.any([signal, waiting.signal]));
+      return response.body!;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private stationsCall(method: string, path: string, body?: object): Promise<unknown> {
+    // The server waits up to 10 s for the station service.
+    return this.machine(method, "/stations" + path, body, { timeoutMs: 15_000 });
+  }
+
+  private async open(path: string, signal: AbortSignal): Promise<Response> {
+    const headers: Record<string, string> = this.token === undefined ? {} : { Authorization: "Bearer " + this.token };
+    const response = await fetch(this.base + path, { headers, signal });
+    if (!response.ok) throw await refusalOf(response);
+    return response;
   }
 
   // Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.

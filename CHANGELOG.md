@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients handle the DAB+ streaming stations of the server: read them and their levels, listen, add, change and remove stations, logos, the ensemble, the order, saved multiplexes, preview, monitor, the output and the switches of the editor (`stations`, `add_station`, `set_station_switches` / `stations`, `addStation`, `setStationSwitches` and the rest, see `docs/STATIONS.md`). Software with real audio; no RF. They need a SYNWAVE-SERVER that has these routes.
+- Both clients give the channel modes the station service takes for a codec (`channel_modes` / `channelModes`), the licensed limit of a level refused for being above it (`licensed_limit_db` / `licensedLimitDb`) and why each setting of a refused change was refused (`setting_errors` / `settingErrors`).
 - Both clients give 30 s, in place of 5 s, to the calls that send a password or a PIN (signing in, users, second factor, screen PIN): the server derives a key from it, and on a busy computer signing in could run out of time.
 - Both clients read, replace and try the data sources of the RDS texts (`rds_sources`, `set_rds_sources`, `test_rds_source` / `rdsSources`, `setRdsSources`, `testRdsSource`).
 - Both clients read and replace the output level timetable and set the licensed limit of the level (`power_timetable`, `set_power_timetable`, `set_power_limit` / `powerTimetable`, `setPowerTimetable`, `setPowerLimit`). Simulation only: no transmitter is commanded and no RF is switched on. Both need a SYNWAVE-SERVER that has these routes.

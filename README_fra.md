@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technologies | Python 3.11+, TypeScript |
 | Cible | Programmes tiers |
 | Licence | GPL-3.0-or-later |
-| Tests | 214 (`unittest`, `node --test`) |
+| Tests | 224 (`unittest`, `node --test`) |
 
 ## 📡 De quoi il s'agit
 
@@ -63,7 +63,7 @@ Elles n'utilisent que ce que publie SYNWAVE-SERVER, avec les contrats de SYNWAVE
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Un client Python et un client TypeScript avec jeton : santé, informations, qui vous êtes, mesures, alarmes et événements, les transactions de configuration, un suiveur du WebSocket des événements qui se reconnecte sans perdre d'événements, et les ordres pour couper la RF, acquitter une alarme et effacer un défaut. Les refus du serveur arrivent comme des erreurs avec leur code. Aucun appel n'arme ni n'émet. Avec des tests. Les deux clients lisent aussi l'état d'une demande de coupure : demandée, confirmée, non confirmée ou inconnue. Ils couvrent aussi la connexion, les utilisateurs, les codes à usage unique, les sauvegardes, les mises à jour (avec leurs deux étapes de confirmation) et le panneau du serveur. Les deux lisent aussi les instantanés FM et DAB et le catalogue des grandeurs, interrogent et exportent l'historique des mesures, lisent, modifient et annulent les réglages, listent et ferment les sessions, lisent, enregistrent et retirent des nœuds, lisent l'analyseur RF à travers le serveur (niveaux relatifs et non étalonnés) et lisent les canaux de notification et mettent en file un avis d'essai. Les mesures du serveur sont simulées et signalées comme telles. Les deux gèrent aussi les sources de données des textes RDS et l'horaire du niveau de sortie (simulation seulement).
+Un client Python et un client TypeScript avec jeton : santé, informations, qui vous êtes, mesures, alarmes et événements, les transactions de configuration, un suiveur du WebSocket des événements qui se reconnecte sans perdre d'événements, et les ordres pour couper la RF, acquitter une alarme et effacer un défaut. Les refus du serveur arrivent comme des erreurs avec leur code. Aucun appel n'arme ni n'émet. Avec des tests. Les deux clients lisent aussi l'état d'une demande de coupure : demandée, confirmée, non confirmée ou inconnue. Ils couvrent aussi la connexion, les utilisateurs, les codes à usage unique, les sauvegardes, les mises à jour (avec leurs deux étapes de confirmation) et le panneau du serveur. Les deux lisent aussi les instantanés FM et DAB et le catalogue des grandeurs, interrogent et exportent l'historique des mesures, lisent, modifient et annulent les réglages, listent et ferment les sessions, lisent, enregistrent et retirent des nœuds, lisent l'analyseur RF à travers le serveur (niveaux relatifs et non étalonnés) et lisent les canaux de notification et mettent en file un avis d'essai. Les mesures du serveur sont simulées et signalées comme telles. Les deux gèrent aussi les sources de données des textes RDS et l'horaire du niveau de sortie (simulation seulement). Les deux gèrent aussi les stations DAB+ en streaming du serveur et leur multiplex (logiciel avec audio réel, sans RF) et donnent la limite de la licence quand un niveau supérieur est refusé ([STATIONS.md](docs/STATIONS.md), en anglais).
 
 ## 📸 Captures d'écran
 
