@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 ## [Unreleased]
 
 - Both clients say that changing the output level ceiling in either direction needs `level_ceiling`, as the server now does.
+- The TypeScript test against the server draws its PIN without bias.
 - Both clients set the own PIN for the screen of the equipment and ask for a PIN session (`set_pin`/`setPin`, `pin_login`/`pinLogin`). They need a SYNWAVE-SERVER that has the routes and is set to accept PINs.
 - Both clients renew the recovery codes of the second factor (`renew_recovery_codes`/`renewRecoveryCodes`). They need a SYNWAVE-SERVER that has the route.
 - Tests of both clients against a real server for the nodes (read, enrol, remove and their refusals) and for signing in with a recovery code; the check that every account route has a client call now includes the nodes.
