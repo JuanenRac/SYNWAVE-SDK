@@ -695,8 +695,8 @@ class SynwaveClient:
 
     def set_level_ceiling(self, level_dbm: float, confirm: bool = False, reason: str | None = None,
                           command_id: str | None = None) -> dict:
-        """Lower or raise the ceiling of the output level, only with the RF off. Raising it, or setting the first one,
-        needs the permission `level_ceiling` and `confirm` True after the person confirmed it."""
+        """Lower or raise the ceiling of the output level, only with the RF off. Either needs the permission
+        `level_ceiling`; raising it, or setting the first one, also `confirm` True after the person confirmed it."""
         return self._command("/transmitter/level-ceiling", "ceiling.set", "transmitter", reason,
                              {"level_dbm": level_dbm, "confirm": confirm}, command_id)
 

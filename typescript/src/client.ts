@@ -157,8 +157,8 @@ export class SynwaveClient {
   }
 
   /**
-   * Lower or raise the ceiling of the output level, only with the RF off. Raising it, or setting the first one, needs the
-   * permission `level_ceiling` and `confirm` true after the person confirmed it.
+   * Lower or raise the ceiling of the output level, only with the RF off. Either needs the permission `level_ceiling`;
+   * raising it, or setting the first one, also `confirm` true after the person confirmed it.
    */
   setLevelCeiling(levelDbm: number, confirm = false, reason?: string, commandId?: string): Promise<unknown> {
     return this.command("/transmitter/level-ceiling", "ceiling.set", "transmitter", reason, { level_dbm: levelDbm, confirm }, commandId);
