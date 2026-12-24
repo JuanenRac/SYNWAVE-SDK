@@ -171,6 +171,21 @@ class CommandsTest(Base):
 
 
 class ProgrammeAndRdsTest(Base):
+    def test_the_sources_and_the_level_timetable_ask_their_route(self):
+        c = self.client
+        cases = (
+            (c.rds_sources, "GET", "rds/sources", None),
+            (lambda: c.set_rds_sources(1, []), "POST", "rds/sources", {"base_revision": 1, "sources": []}),
+            (lambda: c.test_rds_source({"id": "a"}), "POST", "rds/sources/test", {"source": {"id": "a"}}),
+            (c.power_timetable, "GET", "power/timetable", None),
+            (lambda: c.set_power_timetable(2, {"enabled": False}), "POST", "power/timetable",
+             {"base_revision": 2, "timetable": {"enabled": False}}),
+            (lambda: c.set_power_limit(3, None), "POST", "power/limit", {"base_revision": 3, "max_level_db": None}),
+        )
+        for call, method, path, body in cases:
+            call()
+            self.assertEqual(self.sent(), (method, "/api/" + path, body), path)
+
     def test_the_readings_ask_their_route(self):
         c = self.client
         for call, path in ((c.programme, "programme"), (c.timetable, "programme/timetable"), (c.rds, "rds"),

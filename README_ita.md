@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnologie | Python 3.11+, TypeScript |
 | Destinazione | Programmi di terze parti |
 | Licenza | GPL-3.0-or-later |
-| Test | 209 (`unittest`, `node --test`) |
+| Test | 212 (`unittest`, `node --test`) |
 
 ## 📡 Che cos'è
 
@@ -63,7 +63,7 @@ Usano solo ciò che pubblica SYNWAVE-SERVER, con i contratti di SYNWAVE-CORE. Pr
 
 ## 🔧 Cosa c'è oggi
 
-Un client Python e uno TypeScript con token: stato, informazioni, chi sei, letture, allarmi ed eventi, transazioni di configurazione, un seguitore del WebSocket degli eventi che si riconnette senza perdere eventi, e i comandi per silenziare la RF, riconoscere un allarme e cancellare un guasto. I rifiuti del server arrivano come errori con il loro codice. Nessuna chiamata arma o trasmette. Con test. Entrambi i client leggono anche lo stato di una richiesta di silenziamento: richiesta, confermata, non confermata o sconosciuta. Coprono anche l'accesso, gli utenti, i codici monouso, i backup, gli aggiornamenti (con i loro due passaggi di conferma) e il pannello del server. Entrambi leggono inoltre le istantanee FM e DAB e il catalogo delle grandezze, interrogano ed esportano lo storico delle letture, leggono, modificano e annullano le impostazioni, elencano e chiudono le sessioni, leggono, registrano e rimuovono i nodi, leggono l'analizzatore RF tramite il server (livelli relativi e non tarati) e leggono i canali di avviso e accodano un avviso di prova. Le letture del server sono simulate e indicate come tali.
+Un client Python e uno TypeScript con token: stato, informazioni, chi sei, letture, allarmi ed eventi, transazioni di configurazione, un seguitore del WebSocket degli eventi che si riconnette senza perdere eventi, e i comandi per silenziare la RF, riconoscere un allarme e cancellare un guasto. I rifiuti del server arrivano come errori con il loro codice. Nessuna chiamata arma o trasmette. Con test. Entrambi i client leggono anche lo stato di una richiesta di silenziamento: richiesta, confermata, non confermata o sconosciuta. Coprono anche l'accesso, gli utenti, i codici monouso, i backup, gli aggiornamenti (con i loro due passaggi di conferma) e il pannello del server. Entrambi leggono inoltre le istantanee FM e DAB e il catalogo delle grandezze, interrogano ed esportano lo storico delle letture, leggono, modificano e annullano le impostazioni, elencano e chiudono le sessioni, leggono, registrano e rimuovono i nodi, leggono l'analizzatore RF tramite il server (livelli relativi e non tarati) e leggono i canali di avviso e accodano un avviso di prova. Le letture del server sono simulate e indicate come tali. Entrambi gestiscono anche le fonti di dati dei testi RDS e l'orario del livello di uscita (solo simulazione).
 
 ## 📸 Schermate
 

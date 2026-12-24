@@ -99,6 +99,28 @@ class SimulatorTest(unittest.TestCase):
             SynwaveClient(url, token=metrics_token).system()
         self.assertEqual(raised.exception.status, 401)
 
+    def test_the_level_timetable_and_the_rds_sources_are_read_and_written(self):
+        url, admin_token = start(self, {})
+        admin = SynwaveClient(url, token=admin_token)
+        engineer = self.person(url, admin_token, "engineer")
+        before = engineer.power_timetable()
+        self.assertEqual((before["simulated"], before["timetable"]["enabled"]), (True, False))
+        saved = engineer.set_power_timetable(before["revision"], {**before["timetable"], "default_level_db": -6})
+        self.assertEqual(saved["timetable"]["default_level_db"], -6)
+        with self.assertRaises(ApiError) as raised:
+            engineer.set_power_timetable(before["revision"], before["timetable"])
+        self.assertEqual(raised.exception.code, "STALE_REVISION")
+        limited = admin.set_power_limit(saved["revision"], -3)
+        self.assertEqual(limited["max_level_db"], -3)
+        with self.assertRaises(ApiError) as raised:
+            self.person(url, admin_token, "viewer").set_power_limit(limited["revision"], None)
+        self.assertEqual(raised.exception.code, "PERMISSION_DENIED")
+
+        sources = engineer.rds_sources()
+        self.assertEqual(sources["sources"], [])
+        self.assertIn("http", sources["types"])
+        self.assertEqual(engineer.set_rds_sources(sources["revision"], [])["sources"], [])
+
     def test_without_the_settings_there_is_neither(self):
         url, admin_token = start(self, {})
         engineer = self.person(url, admin_token, "engineer")

@@ -487,6 +487,42 @@ export class SynwaveClient {
       { on, ...(minutes === undefined ? {} : { minutes }), ...(station === undefined ? {} : { station }) }, commandId);
   }
 
+  // The data sources of the RDS texts and the output level timetable: routes of the server, not under /api/v1.
+
+  /** The data sources (`sources`, with the state of each), their `revision` and the `types` the server takes. */
+  rdsSources(): Promise<unknown> {
+    return this.machine("GET", "/rds/sources");
+  }
+
+  /**
+   * Replace all the data sources (at most 8); `configure`. STALE_REVISION when `baseRevision` is not the one in force.
+   * An empty `password` keeps the stored one while the address is the same.
+   */
+  setRdsSources(baseRevision: number, sources: object[]): Promise<unknown> {
+    return this.machine("POST", "/rds/sources", { base_revision: baseRevision, sources });
+  }
+
+  /** Read one source once without saving it; `configure`. The answer says `ok`, `error` and `shown`. */
+  testRdsSource(source: object): Promise<unknown> {
+    // The server waits for the source before it answers.
+    return this.machine("POST", "/rds/sources/test", { source }, { timeoutMs: 30_000 });
+  }
+
+  /** The output level timetable, its `revision`, the limit and the level in force. Simulation: see `simulated`. */
+  powerTimetable(): Promise<unknown> {
+    return this.machine("GET", "/power/timetable");
+  }
+
+  /** Replace the whole timetable; `configure`. It only ever lowers the level and switches no RF on. */
+  setPowerTimetable(baseRevision: number, timetable: object): Promise<unknown> {
+    return this.machine("POST", "/power/timetable", { base_revision: baseRevision, timetable });
+  }
+
+  /** The licensed limit of the output level (-60 to 0 dB, or null for none); permission `level_ceiling`. */
+  setPowerLimit(baseRevision: number, maxLevelDb: number | null): Promise<unknown> {
+    return this.machine("POST", "/power/limit", { base_revision: baseRevision, max_level_db: maxLevelDb });
+  }
+
   // Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
 
   /** The FM stations and DAB ensembles, with the source the rules choose for each. */

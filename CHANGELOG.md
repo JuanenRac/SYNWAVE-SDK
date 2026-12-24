@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients read, replace and try the data sources of the RDS texts (`rds_sources`, `set_rds_sources`, `test_rds_source` / `rdsSources`, `setRdsSources`, `testRdsSource`).
+- Both clients read and replace the output level timetable and set the licensed limit of the level (`power_timetable`, `set_power_timetable`, `set_power_limit` / `powerTimetable`, `setPowerTimetable`, `setPowerLimit`). Simulation only: no transmitter is commanded and no RF is switched on. Both need a SYNWAVE-SERVER that has these routes.
+
 - Both clients can ask the RF analyzer for a smaller waterfall (`analyzer_waterfall(rows=, cols=)` / `analyzerWaterfall({ rows, cols })`): the newest rows only and fewer levels in each, keeping the peaks. It needs a SYNWAVE-SERVER that has these parameters.
 
 ## [0.0.5] - Clients for the new server routes

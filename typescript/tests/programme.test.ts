@@ -41,3 +41,26 @@ test("the programme and RDS calls send their route and only the parameters given
   assert.deepEqual(await last(c.setTrafficAnnouncement(true, { minutes: 5, station: "1234" })),
     order("rds/traffic", "rds.traffic", "rds", { on: true, minutes: 5, station: "1234" }));
 });
+
+test("the calls of the RDS sources and the level timetable send their route and body", async (t) => {
+  const sent: unknown[] = [];
+  t.mock.method(globalThis, "fetch", async (input: string, init: RequestInit) => {
+    sent.push([init.method, new URL(input).pathname, typeof init.body === "string" ? JSON.parse(init.body) as unknown : undefined]);
+    return Response.json({ data: {} });
+  });
+  const c = new SynwaveClient("http://127.0.0.1:1", "t");
+  await c.rdsSources();
+  await c.setRdsSources(1, []);
+  await c.testRdsSource({ id: "a" });
+  await c.powerTimetable();
+  await c.setPowerTimetable(2, { enabled: false });
+  await c.setPowerLimit(3, null);
+  assert.deepEqual(sent, [
+    ["GET", "/api/rds/sources", undefined],
+    ["POST", "/api/rds/sources", { base_revision: 1, sources: [] }],
+    ["POST", "/api/rds/sources/test", { source: { id: "a" } }],
+    ["GET", "/api/power/timetable", undefined],
+    ["POST", "/api/power/timetable", { base_revision: 2, timetable: { enabled: false } }],
+    ["POST", "/api/power/limit", { base_revision: 3, max_level_db: null }],
+  ]);
+});

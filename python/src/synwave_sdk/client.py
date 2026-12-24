@@ -647,6 +647,33 @@ class SynwaveClient:
             parameters["station"] = station
         return self._command("/rds/traffic", "rds.traffic", "rds", reason, parameters, command_id)
 
+    # The data sources of the RDS texts and the output level timetable: routes of the server, not under /api/v1.
+
+    def rds_sources(self) -> dict:
+        """The data sources (`sources`, with the state of each), their `revision` and the `types` the server takes."""
+        return self._machine("GET", "/rds/sources")
+
+    def set_rds_sources(self, base_revision: int, sources: list) -> dict:
+        """Replace all the data sources (at most 8); `configure`. STALE_REVISION when `base_revision` is not the one in force.
+        An empty `password` keeps the stored one while the address is the same."""
+        return self._machine("POST", "/rds/sources", {"base_revision": base_revision, "sources": sources})
+
+    def test_rds_source(self, source: dict) -> dict:
+        """Read one source once without saving it; `configure`. The answer says `ok`, `error` and `shown`."""
+        return self._machine("POST", "/rds/sources/test", {"source": source})
+
+    def power_timetable(self) -> dict:
+        """The output level timetable, its `revision`, the limit and the level in force. Simulation: see `simulated`."""
+        return self._machine("GET", "/power/timetable")
+
+    def set_power_timetable(self, base_revision: int, timetable: dict) -> dict:
+        """Replace the whole timetable; `configure`. It only ever lowers the level and switches no RF on."""
+        return self._machine("POST", "/power/timetable", {"base_revision": base_revision, "timetable": timetable})
+
+    def set_power_limit(self, base_revision: int, max_level_db: float | None) -> dict:
+        """The licensed limit of the output level (-60 to 0 dB, or None for none); permission `level_ceiling`."""
+        return self._machine("POST", "/power/limit", {"base_revision": base_revision, "max_level_db": max_level_db})
+
     # Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
 
     def programs(self) -> dict:
