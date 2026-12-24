@@ -124,6 +124,7 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["getAnalyzer", () => sdk.analyzer()],
     ["getAnalyzerSpectrum", () => sdk.analyzerSpectrum()],
     ["getAnalyzerWaterfall", () => sdk.analyzerWaterfall()],
+    ["getAnalyzerWaterfall", () => sdk.analyzerWaterfall({ rows: 60, cols: 256 })],
     ["getAnalyzerFm", () => sdk.analyzerFm()],
     ["getAnalyzerDab", () => sdk.analyzerDab()],
     ["getSettings", () => sdk.settings()],

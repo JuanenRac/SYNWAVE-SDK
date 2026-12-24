@@ -204,8 +204,11 @@ class SynwaveClient:
     def analyzer_spectrum(self) -> dict:
         return self._data("/analyzer/spectrum")
 
-    def analyzer_waterfall(self) -> dict:
-        return self._data("/analyzer/waterfall")
+    def analyzer_waterfall(self, rows: int | None = None, cols: int | None = None) -> dict:
+        """Waterfall of the analyzer. `rows` (1 to 600) keeps only the newest rows and `cols` (1 to 16384) reduces each
+        row, keeping the strongest level of each stretch. Without them the answer can take several MiB."""
+        query = {name: value for name, value in (("rows", rows), ("cols", cols)) if value is not None}
+        return self._data("/analyzer/waterfall" + ("?" + urlencode(query) if query else ""))
 
     def analyzer_fm(self) -> dict:
         """FM figures of the analyzer: deviation, pilot, composite spectrum and RDS."""

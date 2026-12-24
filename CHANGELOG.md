@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients can ask the RF analyzer for a smaller waterfall (`analyzer_waterfall(rows=, cols=)` / `analyzerWaterfall({ rows, cols })`): the newest rows only and fewer levels in each, keeping the peaks. It needs a SYNWAVE-SERVER that has these parameters.
+
 ## [0.0.5] - Clients for the new server routes
 
 - TypeScript: the answer of `me()` may carry `equipment_settings`, for a PIN session of the screen.

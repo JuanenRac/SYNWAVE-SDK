@@ -121,6 +121,7 @@ def calls(sdk):
         ("getAnalyzer", lambda: sdk.analyzer()),
         ("getAnalyzerSpectrum", lambda: sdk.analyzer_spectrum()),
         ("getAnalyzerWaterfall", lambda: sdk.analyzer_waterfall()),
+        ("getAnalyzerWaterfall", lambda: sdk.analyzer_waterfall(rows=60, cols=256)),
         ("getAnalyzerFm", lambda: sdk.analyzer_fm()),
         ("getAnalyzerDab", lambda: sdk.analyzer_dab()),
         ("getSettings", lambda: sdk.settings()),
