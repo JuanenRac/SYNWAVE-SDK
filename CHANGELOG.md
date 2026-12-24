@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients read the state of the multiplex of the DAB chain service, apply a new one with a confirmation and go back (`dab_multiplex`/`dabMultiplex`, `apply_dab_multiplex`/`applyDabMultiplex`, `revert_dab_multiplex`/`revertDabMultiplex`). They need a SYNWAVE-SERVER that has the routes and is set up for it. Simulation only.
 - The TypeScript test against the server draws its PIN without bias.
 - Both clients set the own PIN for the screen of the equipment and ask for a PIN session (`set_pin`/`setPin`, `pin_login`/`pinLogin`). They need a SYNWAVE-SERVER that has the routes and is set to accept PINs.
 - Both clients renew the recovery codes of the second factor (`renew_recovery_codes`/`renewRecoveryCodes`). They need a SYNWAVE-SERVER that has the route.
