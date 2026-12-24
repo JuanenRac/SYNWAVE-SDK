@@ -125,6 +125,10 @@ test("acknowledge and clear-fault match the routes", async () => {
     const renew = seen.filter((item) => item.method === "POST")[2];
     assert.equal(renew?.path, "/api/v1/clock/holdover/renew");
     assert.deepEqual([renew?.body?.action, renew?.body?.target, renew?.body?.parameters], ["holdover.renew", "clock", { confirm: true }]);
+    await client.setLevelCeiling(-3);
+    const ceiling = seen.filter((item) => item.method === "POST")[3];
+    assert.equal(ceiling?.path, "/api/v1/transmitter/level-ceiling");
+    assert.deepEqual([ceiling?.body?.action, ceiling?.body?.target, ceiling?.body?.parameters], ["ceiling.set", "transmitter", { level_dbm: -3, confirm: false }]);
     const [acknowledge, clear] = seen.filter((item) => item.method === "POST");
     assert.equal(acknowledge?.path, "/api/v1/alarms/a%2F1/acknowledge");
     assert.deepEqual([acknowledge?.body?.action, acknowledge?.body?.target, acknowledge?.body?.parameters], ["alarm.acknowledge", "a/1", undefined]);

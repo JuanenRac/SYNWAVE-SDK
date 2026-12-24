@@ -146,6 +146,7 @@ class CommandsTest(Base):
             (lambda: c.acknowledge_alarm("a 1"), "alarms/a%201/acknowledge", "alarm.acknowledge", "a 1"),
             (lambda: c.clear_fault("a1"), "maintenance/clear-fault", "fault.clear", "a1"),
             (lambda: c.renew_holdover(True), "clock/holdover/renew", "holdover.renew", "clock"),
+            (lambda: c.set_level_ceiling(-3.0), "transmitter/level-ceiling", "ceiling.set", "transmitter"),
         )
         for call, path, action, target in cases:
             call()

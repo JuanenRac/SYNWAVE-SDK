@@ -140,6 +140,10 @@ class SynwaveClient:
     def transmitter(self) -> dict:
         return self._data("/transmitter")
 
+    def level_ceiling(self) -> dict:
+        """The stored ceiling of the output level; `level_dbm` is None while none was set. Simulation."""
+        return self._data("/transmitter/level-ceiling")
+
     def telemetry(self) -> dict:
         return self._data("/telemetry")
 
@@ -666,6 +670,13 @@ class SynwaveClient:
         after they confirmed it. The server refuses while a DAB channel is enabled. Nothing is armed or started."""
         return self._command("/clock/holdover/renew", "holdover.renew", "clock", reason, {"confirm": confirm},
                              command_id)
+
+    def set_level_ceiling(self, level_dbm: float, confirm: bool = False, reason: str | None = None,
+                          command_id: str | None = None) -> dict:
+        """Lower or raise the ceiling of the output level, only with the RF off. Raising it, or setting the first one,
+        needs the permission `level_ceiling` and `confirm` True after the person confirmed it."""
+        return self._command("/transmitter/level-ceiling", "ceiling.set", "transmitter", reason,
+                             {"level_dbm": level_dbm, "confirm": confirm}, command_id)
 
     def clear_fault(self, alarm_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
         """Clear a latched fault. The server checks that the role may."""
