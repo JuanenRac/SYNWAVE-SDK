@@ -323,6 +323,14 @@ export class SynwaveClient {
     return this.command(`/alarms/${encodeURIComponent(alarmId)}/acknowledge`, "alarm.acknowledge", alarmId, reason, undefined, commandId);
   }
 
+  /**
+   * Start a new period without the time reference, FM only. The order of a person: pass `confirm` true only after they
+   * confirmed it. The server refuses while a DAB channel is enabled. Nothing is armed or started.
+   */
+  renewHoldover(confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/clock/holdover/renew", "holdover.renew", "clock", reason, { confirm }, commandId);
+  }
+
   /** Clear a latched fault. The server checks that the role may. */
   clearFault(alarmId: string, reason?: string, commandId?: string): Promise<unknown> {
     return this.command("/maintenance/clear-fault", "fault.clear", alarmId, reason, { alarm_id: alarmId }, commandId);

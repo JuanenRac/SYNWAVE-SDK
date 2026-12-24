@@ -152,6 +152,7 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["abortConfigTransaction", () => sdk.abortConfigTransaction("txn-1")],
     ["acknowledgeAlarm", () => sdk.acknowledgeAlarm("alarm-1")],
     ["clearFault", () => sdk.clearFault("alarm-1")],
+    ["renewHoldover", () => sdk.renewHoldover(true)],
     ["inhibitRf", () => sdk.inhibitRf("test")],
     ["requestArm", () => sdk.armRequest("LOAD", { configGeneration: 0, bootId: "boot-1" })],
     ["requestActivate", () => sdk.activateRequest("a-1", "sha256:0")],

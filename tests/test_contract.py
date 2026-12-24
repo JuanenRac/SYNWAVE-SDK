@@ -149,6 +149,7 @@ def calls(sdk):
         ("abortConfigTransaction", lambda: sdk.abort_config_transaction("txn-1")),
         ("acknowledgeAlarm", lambda: sdk.acknowledge_alarm("alarm-1")),
         ("clearFault", lambda: sdk.clear_fault("alarm-1")),
+        ("renewHoldover", lambda: sdk.renew_holdover(True)),
         ("inhibitRf", lambda: sdk.inhibit_rf("test")),
         ("requestArm", lambda: sdk.arm_request("LOAD", 0, "boot-1")),
         ("requestActivate", lambda: sdk.activate_request("a-1", "sha256:0")),

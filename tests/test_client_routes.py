@@ -145,6 +145,7 @@ class CommandsTest(Base):
             (lambda: c.discard_config_transaction("t1"), "config-transactions/t1/abort", "config.abort", "t1"),
             (lambda: c.acknowledge_alarm("a 1"), "alarms/a%201/acknowledge", "alarm.acknowledge", "a 1"),
             (lambda: c.clear_fault("a1"), "maintenance/clear-fault", "fault.clear", "a1"),
+            (lambda: c.renew_holdover(True), "clock/holdover/renew", "holdover.renew", "clock"),
         )
         for call, path, action, target in cases:
             call()
