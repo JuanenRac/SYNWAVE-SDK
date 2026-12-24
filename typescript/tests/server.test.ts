@@ -7,7 +7,7 @@
 // without it the test is skipped with a message that says so. Every password and token is made for the run.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -101,7 +101,7 @@ test("accounts, the second factor, users, backup and updates against the server"
   await assert.rejects(new SynwaveClient(url).login("maria", password, recovery_codes[0]), refused("bad_code"));
   await user.stopTwoFactor(password);
   // The PIN of the screen: the screen asks with its own token and the answer is a short session of the person.
-  const pin = String(randomBytes(4).readUInt32BE() % 100_000_000).padStart(8, "0");
+  const pin = String(randomInt(100_000_000)).padStart(8, "0");
   await user.setPin(password, pin);
   const session = await admin.pinLogin("maria", pin);
   assert.equal(session.actor, "maria");
