@@ -61,6 +61,19 @@ def mute_status(view: object) -> str:
     return status if status in ("REQUESTED", "CONFIRMED", "UNCONFIRMED") else "UNKNOWN"
 
 
+def transmit_order_status(view: object) -> str:
+    """What may be said of the last arm or activate: REQUESTED, CONFIRMED, UNCONFIRMED, REFUSED or UNKNOWN.
+
+    Takes what `mute_status()` takes. UNKNOWN whenever the server does not say, and only CONFIRMED is a yes.
+    """
+    for key in ("resource", "transmitter"):
+        if isinstance(view, dict) and isinstance(view.get(key), dict):
+            view = view[key]
+    request = view.get("tx_request") if isinstance(view, dict) else None
+    status = request.get("status") if isinstance(request, dict) else None
+    return status if status in ("REQUESTED", "CONFIRMED", "UNCONFIRMED", "REFUSED") else "UNKNOWN"
+
+
 def confirmation_id(view: object) -> str | None:
     """The identifier that the first step of an installation or a return answers; None when the order was already taken."""
     found = view.get("confirmation") if isinstance(view, dict) else None
@@ -617,6 +630,32 @@ class SynwaveClient:
         Sending the same `command_id` again does nothing more.
         """
         return self._command("/rf/inhibit", "rf.inhibit", "rf", reason, None, command_id)
+
+    def arm_request(self, destination: str, config_generation: int | None = None, boot_id: str | None = None,
+                    reason: str | None = None, command_id: str | None = None) -> dict:
+        """Ask to arm the simulated transmitter, the first of two orders. Simulation only: nothing is transmitted.
+
+        `destination` is ANTENNA or LOAD; the generation and the boot are those in force by default. The answer is a
+        request: `transmit_order_status()` says what became of it, and `transmitter()["arm"]` gives the number and the
+        summary to read. The server refuses unless arming is switched on there.
+        """
+        if config_generation is None or boot_id is None:
+            now = self.system()
+            config_generation = now["config_generation"] if config_generation is None else config_generation
+            boot_id = now["boot_id"] if boot_id is None else boot_id
+        return self._command("/transmitter/arm-request", "transmitter.arm", "transmitter", reason,
+                             {"config_generation": config_generation, "boot_id": boot_id, "destination": destination},
+                             command_id)
+
+    def activate_request(self, arm_id: str, summary_digest: str, reason: str | None = None,
+                         command_id: str | None = None) -> dict:
+        """Confirm an arming: pass the `arm_id` and `summary_digest` of the summary that was read."""
+        return self._command("/transmitter/activate-request", "transmitter.activate", "transmitter", reason,
+                             {"arm_id": arm_id, "summary_digest": summary_digest}, command_id)
+
+    def stop_transmitter(self, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Ask to stop and disarm; always taken. It is only a request: `mute_status()` says whether it was confirmed."""
+        return self._command("/transmitter/stop", "transmitter.stop", "transmitter", reason, None, command_id)
 
     def acknowledge_alarm(self, alarm_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
         return self._command(f"/alarms/{quote(alarm_id, safe='')}/acknowledge", "alarm.acknowledge", alarm_id,

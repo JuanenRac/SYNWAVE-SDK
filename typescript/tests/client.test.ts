@@ -205,8 +205,8 @@ test("an open interlock is a 423 with its blockers", async () => {
   });
 });
 
-test("there is no call that arms or transmits", () => {
+test("only the first of the two orders starts with arm", () => {
   const names = Object.getOwnPropertyNames(SynwaveClient.prototype).filter((name) => name !== "constructor");
-  // Committing a configuration changes parameters only; nothing else may start with these words.
-  assert.deepEqual(names.filter((name) => /^(arm|start|transmit[A-Z_]|commit)/.test(name) && name !== "commitConfigTransaction"), []);
+  // Committing a configuration changes parameters only. Arming is one explicit call, and activating needs what it answered.
+  assert.deepEqual(names.filter((name) => /^(arm|start|transmit[A-Z_]|commit)/.test(name) && name !== "commitConfigTransaction"), ["armRequest"]);
 });
