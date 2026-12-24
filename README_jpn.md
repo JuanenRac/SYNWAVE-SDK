@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技術構成 | Python 3.11+, TypeScript |
 | 対象 | サードパーティーのプログラム |
 | ライセンス | GPL-3.0-or-later |
-| テスト | 205 (`unittest`, `node --test`) |
+| テスト | 209 (`unittest`, `node --test`) |
 
 ## 📡 これは何か
 

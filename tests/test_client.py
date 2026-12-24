@@ -189,9 +189,10 @@ class ClientTest(unittest.TestCase):
             SynwaveClient(self.url).audit_events()
         self.assertEqual(caught.exception.code, "UNAUTHENTICATED")
 
-    def test_the_simulator_is_not_part_of_the_public_client(self):
+    def test_the_simulator_is_reached_only_by_the_call_that_names_it(self):
         names = {name.lower() for name in dir(SynwaveClient)}
-        self.assertFalse({name for name in names if "simulat" in name or "fault" in name and name != "clear_fault"})
+        self.assertEqual({name for name in names if "simulat" in name or "fault" in name and name != "clear_fault"},
+                         {"set_simulator_fault"})
 
     def test_an_open_interlock_is_a_423_with_its_blockers(self):
         client = SynwaveClient(self.url, token="good")

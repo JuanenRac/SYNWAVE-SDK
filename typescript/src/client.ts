@@ -100,6 +100,19 @@ export function confirmationId(view: unknown): string | undefined {
   return typeof id === "string" ? id : undefined;
 }
 
+/** The `ApiError` of an answer that is not OK, from its envelope when it has one. */
+async function refusalOf(response: Response): Promise<ApiError> {
+  let error: { code?: unknown; message?: unknown; retryable?: unknown; details?: Record<string, unknown> } | undefined;
+  try {
+    error = ((await response.json()) as { error?: typeof error }).error;
+  } catch {
+    error = undefined;
+  }
+  if (typeof error !== "object" || error === null || typeof error.code !== "string") return new ApiError(response.status, "UNKNOWN");
+  const details = typeof error.details === "object" && error.details !== null && !Array.isArray(error.details) ? error.details : {};
+  return new ApiError(response.status, error.code, String(error.message ?? ""), error.retryable === true, details);
+}
+
 export class SynwaveClient {
   private readonly base: string;
   private actor: string | undefined;
@@ -787,6 +800,29 @@ export class SynwaveClient {
     return ((await this.request(method, "/api" + path, body, options)) as { data: unknown }).data;
   }
 
+  /**
+   * Switch a fault of the simulated subsystem on or off, for tests; the answer lists the `faults` now on. Simulator only:
+   * the route exists only on a server started with `SYNWAVE_SIMULATOR_CONTROL=1` (else NOT_FOUND), and takes the
+   * permission `simulate`. No equipment is touched.
+   */
+  setSimulatorFault(fault: string, active: boolean, commandId?: string): Promise<unknown> {
+    return this.command("/sim/faults", "sim.fault", "simulator", undefined, { fault, active }, commandId);
+  }
+
+  /**
+   * The figures of the server (`GET /metrics`) in the text format of Prometheus. It takes its own token, the one whose
+   * SHA-256 the server holds in `SYNWAVE_METRICS_TOKEN_SHA256`, and never sends the token of this client. Without that
+   * variable there is no such route and the call throws an `ApiError`.
+   */
+  async metrics(metricsToken: string): Promise<string> {
+    const response = await fetch(this.base + "/metrics", {
+      headers: { Accept: "text/plain", Authorization: "Bearer " + metricsToken },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw await refusalOf(response);
+    return response.text();
+  }
+
   private async data(path: string): Promise<unknown> {
     return ((await this.request("GET", "/api/v1" + path)) as { data: unknown }).data;
   }
@@ -823,19 +859,7 @@ export class SynwaveClient {
       body: options.raw ?? (body === undefined ? undefined : JSON.stringify(body)),
       signal: AbortSignal.timeout(options.timeoutMs ?? 5000),
     });
-    if (!response.ok) {
-      let error: { code?: unknown; message?: unknown; retryable?: unknown; details?: Record<string, unknown> } | undefined;
-      try {
-        error = ((await response.json()) as { error?: typeof error }).error;
-      } catch {
-        error = undefined;
-      }
-      if (typeof error !== "object" || error === null || typeof error.code !== "string") {
-        throw new ApiError(response.status, "UNKNOWN");
-      }
-      const details = typeof error.details === "object" && error.details !== null && !Array.isArray(error.details) ? error.details : {};
-      throw new ApiError(response.status, error.code, String(error.message ?? ""), error.retryable === true, details);
-    }
+    if (!response.ok) throw await refusalOf(response);
     return response.json();
   }
 }

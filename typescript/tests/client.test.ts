@@ -195,9 +195,9 @@ test("the audit trail is read with the token", async () => {
   });
 });
 
-test("the simulator is not part of the public client", () => {
+test("the simulator is reached only by the call that names it", () => {
   const names = Object.getOwnPropertyNames(SynwaveClient.prototype).map((name) => name.toLowerCase());
-  assert.deepEqual(names.filter((name) => name.includes("simulat") || (name.includes("fault") && name !== "clearfault")), []);
+  assert.deepEqual(names.filter((name) => name.includes("simulat") || (name.includes("fault") && name !== "clearfault")), ["setsimulatorfault"]);
 });
 
 test("an open interlock is a 423 with its blockers", async () => {
