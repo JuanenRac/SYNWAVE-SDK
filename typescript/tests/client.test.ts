@@ -121,6 +121,10 @@ test("acknowledge and clear-fault match the routes", async () => {
     const client = new SynwaveClient(url, "good");
     await client.acknowledgeAlarm("a/1");
     await client.clearFault("a-2", "checked");
+    await client.renewHoldover(true);
+    const renew = seen.filter((item) => item.method === "POST")[2];
+    assert.equal(renew?.path, "/api/v1/clock/holdover/renew");
+    assert.deepEqual([renew?.body?.action, renew?.body?.target, renew?.body?.parameters], ["holdover.renew", "clock", { confirm: true }]);
     const [acknowledge, clear] = seen.filter((item) => item.method === "POST");
     assert.equal(acknowledge?.path, "/api/v1/alarms/a%2F1/acknowledge");
     assert.deepEqual([acknowledge?.body?.action, acknowledge?.body?.target, acknowledge?.body?.parameters], ["alarm.acknowledge", "a/1", undefined]);

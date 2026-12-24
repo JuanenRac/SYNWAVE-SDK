@@ -661,6 +661,12 @@ class SynwaveClient:
         return self._command(f"/alarms/{quote(alarm_id, safe='')}/acknowledge", "alarm.acknowledge", alarm_id,
                              reason, None, command_id)
 
+    def renew_holdover(self, confirm: bool, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Start a new period without the time reference, FM only. The order of a person: pass `confirm` True only
+        after they confirmed it. The server refuses while a DAB channel is enabled. Nothing is armed or started."""
+        return self._command("/clock/holdover/renew", "holdover.renew", "clock", reason, {"confirm": confirm},
+                             command_id)
+
     def clear_fault(self, alarm_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
         """Clear a latched fault. The server checks that the role may."""
         return self._command("/maintenance/clear-fault", "fault.clear", alarm_id, reason,
