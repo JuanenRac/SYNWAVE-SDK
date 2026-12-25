@@ -58,7 +58,7 @@ class ApiError(Exception):
 # The channel modes the server accepts for a station; which of them a codec takes is in the report of `stations()`.
 CHANNEL_MODES = ("stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo")
 # The functions of the multiplex editor that can be switched off.
-STATION_SWITCHES = ("edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels")
+STATION_SWITCHES = ("edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels", "network", "sources")
 
 
 def channel_modes(view: object, codec: str) -> list[str]:
@@ -184,21 +184,28 @@ class SynwaveClient:
         """One snapshot for each DAB channel (`channels`): ensemble, services, FIC, MSC, ETI, EDI and errors, with its `origin`."""
         return self._data("/telemetry/dab")
 
-    def dab_multiplex(self) -> dict:
-        """Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`)."""
-        return self._data("/dab/multiplex")
+    def outputs(self) -> dict:
+        """Every FM station and DAB multiplex at once (`fm`, `dab`), each with its `channel` and whether it is enabled."""
+        return self._data("/outputs")
+
+    def dab_multiplex(self, channel: int | None = None) -> dict:
+        """Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`).
+        `channel` chooses the multiplex; without it, the first."""
+        return self._data("/dab/multiplex" if channel is None else f"/dab/multiplex?channel={int(channel)}")
 
     def apply_dab_multiplex(self, multiplex: str, confirm: bool = False, reason: str | None = None,
-                            command_id: str | None = None) -> dict:
+                            command_id: str | None = None, channel: int | None = None) -> dict:
         """Hand the text of `multiplex.conf` to the DAB chain service; pass `confirm` True only after the person
         confirmed it. The answer says pending: read `dab_multiplex()` for the result. Simulation; nothing is transmitted."""
         return self._command("/dab/multiplex", "multiplex.apply", "multiplex", reason,
-                             {"multiplex": multiplex, "confirm": confirm}, command_id)
-
-    def revert_dab_multiplex(self, confirm: bool = False, reason: str | None = None, command_id: str | None = None) -> dict:
-        """Go back to the multiplex that ran before the last one kept, with the same confirmation."""
-        return self._command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason, {"confirm": confirm},
+                             {"multiplex": multiplex, "confirm": confirm, **({} if channel is None else {"channel": channel})},
                              command_id)
+
+    def revert_dab_multiplex(self, confirm: bool = False, reason: str | None = None, command_id: str | None = None,
+                             channel: int | None = None) -> dict:
+        """Go back to the multiplex that ran before the last one kept, with the same confirmation."""
+        return self._command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason,
+                             {"confirm": confirm, **({} if channel is None else {"channel": channel})}, command_id)
 
     def quantity_catalog(self) -> dict:
         """Names, units, ranges and default limits of every `metric_id` a reading may carry."""
@@ -746,6 +753,11 @@ class SynwaveClient:
     def set_station_output(self, running: bool) -> dict:
         """Start or stop the encoders and the multiplexer (ETI and EDI, no RF). Stopping is never refused."""
         return self._stations("POST", "/output", {"running": running})
+
+    def set_stations_network(self, network: dict) -> dict:
+        """ZeroMQ, live changes and further EDI destinations of the multiplex of the stations, whole
+        (`zmq_enabled`, `watch_multiplex`, `destinations`). Software only."""
+        return self._stations("POST", "/network", network)
 
     def order_stations(self, station_ids: list) -> dict:
         return self._stations("POST", "/order", {"ids": station_ids})

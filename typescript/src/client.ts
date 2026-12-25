@@ -14,7 +14,7 @@ export * from "./shared.ts";
 export const CHANNEL_MODES = ["stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo"] as const;
 export type ChannelMode = (typeof CHANNEL_MODES)[number];
 /** The functions of the multiplex editor that can be switched off. */
-export const STATION_SWITCHES = ["edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels"] as const;
+export const STATION_SWITCHES = ["edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels", "network", "sources"] as const;
 export type StationSwitch = (typeof STATION_SWITCHES)[number];
 export type Codec = "dab+" | "dab";
 
@@ -233,21 +233,28 @@ export class SynwaveClient {
   }
 
   /** Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`). */
-  dabMultiplex(): Promise<unknown> {
-    return this.data("/dab/multiplex");
+  dabMultiplex(channel?: number): Promise<unknown> {
+    return this.data(channel === undefined ? "/dab/multiplex" : `/dab/multiplex?channel=${channel}`);
+  }
+
+  /** Every FM station and DAB multiplex at once (`fm`, `dab`), each with its `channel` and whether it is enabled. */
+  outputs(): Promise<unknown> {
+    return this.data("/outputs");
   }
 
   /**
    * Hand the text of `multiplex.conf` to the DAB chain service; pass `confirm` true only after the person confirmed it.
    * The answer says pending: read `dabMultiplex()` for the result. Simulation; nothing is transmitted.
    */
-  applyDabMultiplex(multiplex: string, confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
-    return this.command("/dab/multiplex", "multiplex.apply", "multiplex", reason, { multiplex, confirm }, commandId);
+  applyDabMultiplex(multiplex: string, confirm: boolean, reason?: string, commandId?: string, channel?: number): Promise<unknown> {
+    return this.command("/dab/multiplex", "multiplex.apply", "multiplex", reason,
+      { multiplex, confirm, ...(channel === undefined ? {} : { channel }) }, commandId);
   }
 
   /** Go back to the multiplex that ran before the last one kept, with the same confirmation. */
-  revertDabMultiplex(confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
-    return this.command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason, { confirm }, commandId);
+  revertDabMultiplex(confirm: boolean, reason?: string, commandId?: string, channel?: number): Promise<unknown> {
+    return this.command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason,
+      { confirm, ...(channel === undefined ? {} : { channel }) }, commandId);
   }
 
   /** Names, units, ranges and default limits of every `metric_id` a reading may carry. */
@@ -610,6 +617,12 @@ export class SynwaveClient {
   /** Start or stop the encoders and the multiplexer (ETI and EDI, no RF). Stopping is never refused. */
   setStationOutput(running: boolean): Promise<unknown> {
     return this.stationsCall("POST", "/output", { running });
+  }
+
+  /** ZeroMQ, live changes and further EDI destinations of the multiplex of the stations, whole
+   * (`zmq_enabled`, `watch_multiplex`, `destinations`). Software only. */
+  setStationsNetwork(network: object): Promise<unknown> {
+    return this.stationsCall("POST", "/network", network);
   }
 
   orderStations(stationIds: number[]): Promise<unknown> {

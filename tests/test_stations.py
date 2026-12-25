@@ -218,6 +218,7 @@ class StationServerTest(unittest.TestCase):
         sdk.set_ensemble({})
         sdk.set_station_output(False)
         sdk.order_stations([])
+        sdk.set_stations_network({})
         sdk.station_setup("new")
         sdk.preview_station()
         sdk.upload_station_logo(1, b"")
