@@ -184,21 +184,28 @@ class SynwaveClient:
         """One snapshot for each DAB channel (`channels`): ensemble, services, FIC, MSC, ETI, EDI and errors, with its `origin`."""
         return self._data("/telemetry/dab")
 
-    def dab_multiplex(self) -> dict:
-        """Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`)."""
-        return self._data("/dab/multiplex")
+    def outputs(self) -> dict:
+        """Every FM station and DAB multiplex at once (`fm`, `dab`), each with its `channel` and whether it is enabled."""
+        return self._data("/outputs")
+
+    def dab_multiplex(self, channel: int | None = None) -> dict:
+        """Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`).
+        `channel` chooses the multiplex; without it, the first."""
+        return self._data("/dab/multiplex" if channel is None else f"/dab/multiplex?channel={int(channel)}")
 
     def apply_dab_multiplex(self, multiplex: str, confirm: bool = False, reason: str | None = None,
-                            command_id: str | None = None) -> dict:
+                            command_id: str | None = None, channel: int | None = None) -> dict:
         """Hand the text of `multiplex.conf` to the DAB chain service; pass `confirm` True only after the person
         confirmed it. The answer says pending: read `dab_multiplex()` for the result. Simulation; nothing is transmitted."""
         return self._command("/dab/multiplex", "multiplex.apply", "multiplex", reason,
-                             {"multiplex": multiplex, "confirm": confirm}, command_id)
-
-    def revert_dab_multiplex(self, confirm: bool = False, reason: str | None = None, command_id: str | None = None) -> dict:
-        """Go back to the multiplex that ran before the last one kept, with the same confirmation."""
-        return self._command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason, {"confirm": confirm},
+                             {"multiplex": multiplex, "confirm": confirm, **({} if channel is None else {"channel": channel})},
                              command_id)
+
+    def revert_dab_multiplex(self, confirm: bool = False, reason: str | None = None, command_id: str | None = None,
+                             channel: int | None = None) -> dict:
+        """Go back to the multiplex that ran before the last one kept, with the same confirmation."""
+        return self._command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason,
+                             {"confirm": confirm, **({} if channel is None else {"channel": channel})}, command_id)
 
     def quantity_catalog(self) -> dict:
         """Names, units, ranges and default limits of every `metric_id` a reading may carry."""

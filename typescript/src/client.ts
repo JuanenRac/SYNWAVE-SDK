@@ -233,21 +233,28 @@ export class SynwaveClient {
   }
 
   /** Whether a multiplex can be applied to the DAB chain service and what became of the last one (`state`). */
-  dabMultiplex(): Promise<unknown> {
-    return this.data("/dab/multiplex");
+  dabMultiplex(channel?: number): Promise<unknown> {
+    return this.data(channel === undefined ? "/dab/multiplex" : `/dab/multiplex?channel=${channel}`);
+  }
+
+  /** Every FM station and DAB multiplex at once (`fm`, `dab`), each with its `channel` and whether it is enabled. */
+  outputs(): Promise<unknown> {
+    return this.data("/outputs");
   }
 
   /**
    * Hand the text of `multiplex.conf` to the DAB chain service; pass `confirm` true only after the person confirmed it.
    * The answer says pending: read `dabMultiplex()` for the result. Simulation; nothing is transmitted.
    */
-  applyDabMultiplex(multiplex: string, confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
-    return this.command("/dab/multiplex", "multiplex.apply", "multiplex", reason, { multiplex, confirm }, commandId);
+  applyDabMultiplex(multiplex: string, confirm: boolean, reason?: string, commandId?: string, channel?: number): Promise<unknown> {
+    return this.command("/dab/multiplex", "multiplex.apply", "multiplex", reason,
+      { multiplex, confirm, ...(channel === undefined ? {} : { channel }) }, commandId);
   }
 
   /** Go back to the multiplex that ran before the last one kept, with the same confirmation. */
-  revertDabMultiplex(confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
-    return this.command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason, { confirm }, commandId);
+  revertDabMultiplex(confirm: boolean, reason?: string, commandId?: string, channel?: number): Promise<unknown> {
+    return this.command("/dab/multiplex/revert", "multiplex.revert", "multiplex", reason,
+      { confirm, ...(channel === undefined ? {} : { channel }) }, commandId);
   }
 
   /** Names, units, ranges and default limits of every `metric_id` a reading may carry. */
