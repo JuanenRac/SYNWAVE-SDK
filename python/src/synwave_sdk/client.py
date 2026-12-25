@@ -110,6 +110,13 @@ def confirmation_id(view: object) -> str | None:
     return identifier if isinstance(identifier, str) else None
 
 
+def _levels_query(kinds: list[str] | None, ids: list[str] | None, rate: int | None = None) -> str:
+    query = {name: ",".join(value) for name, value in (("kinds", kinds), ("ids", ids)) if value}
+    if rate is not None:
+        query["rate"] = str(int(rate))
+    return "?" + urlencode(query) if query else ""
+
+
 class SynwaveClient:
     def __init__(self, base_url: str = "http://127.0.0.1:8470", timeout: float = 5.0, token: str | None = None):
         if urlsplit(base_url).scheme not in ("http", "https"):
@@ -811,6 +818,72 @@ class SynwaveClient:
             return urlopen(request, timeout=timeout)
         except HTTPError as refusal:
             raise _api_error(refusal) from None
+
+    # Level meters, multiplex status, EDI reception, level calibration and pairing: routes of the machine under /api,
+    # described in tools/contracts/screens.openapi.yaml. None of these calls touches the transmitter.
+
+    def levels(self, kinds: list[str] | None = None, ids: list[str] | None = None) -> dict:
+        """One look at the level meters (`seq`, `at`, `meters`). A meter says whether its figure is `simulated`."""
+        return self._machine("GET", "/levels" + _levels_query(kinds, ids))
+
+    def follow_levels(self, rate: int = 25, kinds: list[str] | None = None, ids: list[str] | None = None,
+                      timeout: float = 15.0):
+        """Yields the meters `rate` times a second (1 to 30) as the server sends them, until it closes the stream (the
+        session ended) or the loop is left. A reader that falls behind misses looks. `timeout` is the longest silence."""
+        with self._open("/api/levels/stream" + _levels_query(kinds, ids, rate), timeout) as response:
+            event, data = "", []
+            for raw in response:
+                line = raw.decode("utf-8").rstrip("\r\n")
+                if line.startswith("event:"):
+                    event = line[6:].strip()
+                elif line.startswith("data:"):
+                    data.append(line[5:].removeprefix(" "))
+                elif not line:
+                    if event == "levels" and data:
+                        yield json.loads("\n".join(data))
+                    event, data = "", []
+
+    def mux_status(self) -> dict:
+        """Stations, multiplex chains, output files, services and computer at a glance. Read only."""
+        return self._machine("GET", "/mux-status", timeout=max(self.timeout, 15.0))
+
+    def reception(self) -> dict:
+        """The EDI reception of the computer: `enabled`, `link` and `reading` (None when there is none)."""
+        return self._machine("GET", "/reception", timeout=max(self.timeout, 15.0))
+
+    def switch_reception(self, name: str, value: bool | str, sid: str | int | None = None) -> dict:
+        """Turn one switch of the reception: `multicast`, `announce`, `read_labels`, `format` (`coded`, `pcm`) or `send`
+        (with the `sid` of a service). Refused with `reason` = `reception_read_only` when its page takes no orders."""
+        body = {"name": name, "value": value} if sid is None else {"name": name, "value": value, "sid": sid}
+        return self._machine("POST", "/reception/switch", body, timeout=max(self.timeout, 15.0))
+
+    def calibration(self) -> dict:
+        """The level calibration profiles of the RF analyzer (`calibration_profiles`). Reception only."""
+        return self._machine("GET", "/analyzer/calibration", timeout=max(self.timeout, 15.0))
+
+    def calibrate(self, action: str, **fields: object) -> dict:
+        """One step of the level calibration: `enable` (enabled), `measure_level` (reference_hz, reference_dbm),
+        `measure_frequency` (reference_hz, method), `save` (name, antenna, attenuator_db, span_hz), `discard`,
+        `select` (profile or None) or `delete` (name). Who tunes the receiver may take it."""
+        return self._machine("POST", "/analyzer/calibration", {"action": action, **fields}, timeout=max(self.timeout, 15.0))
+
+    def pairing_settings(self) -> dict:
+        """Whether pairing by QR and discovery are on (both off as shipped), the fingerprint and the ports. Administrator."""
+        return self._machine("GET", "/pairing/settings")
+
+    def set_pairing(self, pairing: bool | None = None, discovery: bool | None = None) -> dict:
+        """Switch pairing, discovery or both; what is not named stays. Administrator."""
+        body = {name: value for name, value in (("pairing", pairing), ("discovery", discovery)) if value is not None}
+        return self._machine("POST", "/pairing/settings", body)
+
+    def pairing_code(self, origin: str | None = None) -> dict:
+        """A code for the QR (`code`, `expires_at`, `origin`, `cert_fingerprint`), good once and for 5 minutes.
+        `origin` is `https://host:port` as the app will reach the server. Administrator."""
+        return self._machine("POST", "/pairing/code", {} if origin is None else {"origin": origin})
+
+    def read_pairing(self, code: str) -> dict:
+        """What a code of the QR stands for (`origin`, `cert_fingerprint`), once. It needs no session."""
+        return self._machine("GET", f"/pairing/{quote(code, safe='')}")
 
     # Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.
 
