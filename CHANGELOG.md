@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages) and architecture page: what the repository does today and the current number of automated tests.
+- CI: a push starts the workflow only on `main`, so a pull request is checked once; the test against the server is run on a development machine.
 - `set_stations_network()` / `setStationsNetwork()` and the `network` and `sources` station switches, as the current server offers them.
 - `outputs()` (8 FM stations, 4 DAB multiplexes) and an optional `channel` on the DAB multiplex calls, in Python and TypeScript. The calls without it are unchanged.
 - Both clients handle the DAB+ streaming stations of the server: read them and their levels, listen, add, change and remove stations, logos, the ensemble, the order, saved multiplexes, preview, monitor, the output and the switches of the editor (`stations`, `add_station`, `set_station_switches` / `stations`, `addStation`, `setStationSwitches` and the rest, see `docs/STATIONS.md`). Software with real audio; no RF. They need a SYNWAVE-SERVER that has these routes.
