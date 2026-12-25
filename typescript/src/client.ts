@@ -153,6 +153,21 @@ async function refusalOf(response: Response): Promise<ApiError> {
   return new ApiError(response.status, error.code, String(error.message ?? ""), error.retryable === true, details);
 }
 
+export interface LevelsFilter {
+  kinds?: ("station" | "chain" | "fm_audio" | "mpx")[];
+  ids?: string[];
+}
+
+export type CalibrationAction = "enable" | "measure_level" | "measure_frequency" | "save" | "discard" | "select" | "delete";
+
+function levelsQuery(filter: LevelsFilter, rate?: number): string {
+  const query = new URLSearchParams();
+  if (filter.kinds?.length) query.set("kinds", filter.kinds.join(","));
+  if (filter.ids?.length) query.set("ids", filter.ids.join(","));
+  if (rate !== undefined) query.set("rate", String(rate));
+  return query.size > 0 ? `?${query}` : "";
+}
+
 export class SynwaveClient {
   private readonly base: string;
   private actor: string | undefined;
@@ -681,6 +696,88 @@ export class SynwaveClient {
     const response = await fetch(this.base + path, { headers, signal });
     if (!response.ok) throw await refusalOf(response);
     return response;
+  }
+
+  // Level meters, multiplex status, EDI reception, level calibration and pairing: routes of the machine under /api,
+  // described in tools/contracts/screens.openapi.yaml. None of these calls touches the transmitter.
+
+  /** One look at the level meters (`seq`, `at`, `meters`). A meter says whether its figure is `simulated`. */
+  levels(filter: LevelsFilter = {}): Promise<unknown> {
+    return this.machine("GET", "/levels" + levelsQuery(filter));
+  }
+
+  /**
+   * The meters `rate` times a second (1 to 30, 25 unless said) as the server sends them, until it closes the stream (the
+   * session ended), `signal` aborts or the loop is left. A reader that falls behind misses looks.
+   */
+  async *followLevels(options: LevelsFilter & { rate?: number; signal?: AbortSignal } = {}): AsyncGenerator<unknown> {
+    const stop = new AbortController();
+    const signal = options.signal === undefined ? stop.signal : AbortSignal.any([options.signal, stop.signal]);
+    try {
+      const response = await this.open("/api/levels/stream" + levelsQuery(options, options.rate ?? 25), signal);
+      const decoder = new TextDecoder();
+      let pending = "";
+      for await (const piece of response.body! as unknown as AsyncIterable<Uint8Array>) {
+        pending += decoder.decode(piece, { stream: true });
+        const blocks = pending.split(/\r?\n\r?\n/);
+        pending = blocks.pop()!;
+        for (const block of blocks) {
+          const lines = block.split(/\r?\n/);
+          const data = lines.filter((line) => line.startsWith("data:")).map((line) => line.slice(5).replace(/^ /, ""));
+          if (lines.some((line) => line.replace(/^event: */, "event:") === "event:levels") && data.length > 0) {
+            yield JSON.parse(data.join("\n")) as unknown;
+          }
+        }
+      }
+    } finally {
+      stop.abort();
+    }
+  }
+
+  /** Stations, multiplex chains, output files, services and computer at a glance. Read only. */
+  muxStatus(): Promise<unknown> {
+    return this.machine("GET", "/mux-status", undefined, { timeoutMs: 15_000 });
+  }
+
+  /** The EDI reception of the computer: `enabled`, `link` and `reading` (null when there is none). */
+  reception(): Promise<unknown> {
+    return this.machine("GET", "/reception", undefined, { timeoutMs: 15_000 });
+  }
+
+  /** Turn one switch of the reception; `send` takes the `sid` of a service. `reception_read_only` when it takes no orders. */
+  switchReception(name: "multicast" | "announce" | "read_labels" | "format" | "send", value: boolean | string,
+    sid?: string | number): Promise<unknown> {
+    return this.machine("POST", "/reception/switch", { name, value, sid }, { timeoutMs: 15_000 });
+  }
+
+  /** The level calibration profiles of the RF analyzer (`calibration_profiles`). Reception only. */
+  calibration(): Promise<unknown> {
+    return this.machine("GET", "/analyzer/calibration", undefined, { timeoutMs: 15_000 });
+  }
+
+  /** One step of the level calibration; the fields go with the action (docs/SCREENS.md). Who tunes the receiver may take it. */
+  calibrate(action: CalibrationAction, fields: Record<string, unknown> = {}): Promise<unknown> {
+    return this.machine("POST", "/analyzer/calibration", { action, ...fields }, { timeoutMs: 15_000 });
+  }
+
+  /** Whether pairing by QR and discovery are on (both off as shipped), the fingerprint and the ports. Administrator. */
+  pairingSettings(): Promise<unknown> {
+    return this.machine("GET", "/pairing/settings");
+  }
+
+  /** Switch pairing, discovery or both; what is not named stays. Administrator. */
+  setPairing(switches: { pairing?: boolean; discovery?: boolean }): Promise<unknown> {
+    return this.machine("POST", "/pairing/settings", switches);
+  }
+
+  /** A code for the QR, good once and for 5 minutes. `origin` is `https://host:port` as the app will reach the server. */
+  pairingCode(origin?: string): Promise<unknown> {
+    return this.machine("POST", "/pairing/code", { origin });
+  }
+
+  /** What a code of the QR stands for (`origin`, `cert_fingerprint`), once. It needs no session. */
+  readPairing(code: string): Promise<unknown> {
+    return this.machine("GET", `/pairing/${encodeURIComponent(code)}`);
   }
 
   // Programs, streams and input modules: a simulated model on the server. None of these calls touches the transmitter.

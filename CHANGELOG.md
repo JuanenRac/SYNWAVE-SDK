@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients call the routes of the level meters (one look and the server-sent event stream), the multiplex status, the EDI reception and its switches, the level calibration of the RF analyzer and the pairing by QR with discovery ([SCREENS.md](docs/SCREENS.md)), described in `tools/contracts/screens.openapi.yaml` with a contract test.
+
 ## [0.0.6] - Clients for several outputs, streaming stations, RDS sources and timetables
 
 - README (eight languages) and architecture page: what the repository does today and the current number of automated tests.

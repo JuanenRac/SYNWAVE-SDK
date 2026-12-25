@@ -1,0 +1,165 @@
+# =============================================================================
+# SYNWAVE - tools/contracts/screens.openapi.yaml
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# Routes of SYNWAVE-SERVER for level meters, multiplex status, EDI reception, level calibration and pairing. They are
+# apart from /api/v1, whose contract is schemas/synwave-server.yaml of the server. Both clients are tested against this file.
+openapi: 3.1.0
+info:
+  title: SYNWAVE server API, screens and pairing
+  version: "0.0.1"
+  description: "Routes of the machine under /api. Every answer but the stream is the usual envelope. Nothing here transmits."
+  license:
+    name: GPL-3.0-or-later
+    identifier: GPL-3.0-or-later
+servers:
+  - url: "http://127.0.0.1:8470"
+security:
+  - bearerAuth: []
+paths:
+  /api/levels:
+    get:
+      operationId: getLevels
+      summary: "One look at the level meters (permission read)."
+      parameters:
+        - name: kinds
+          in: query
+          description: "Comma separated: station, chain, fm_audio, mpx."
+          schema: {type: string}
+        - name: ids
+          in: query
+          description: "Comma separated meter ids."
+          schema: {type: string}
+      responses:
+        "200": {description: "seq, at and meters."}
+  /api/levels/stream:
+    get:
+      operationId: streamLevels
+      summary: "Server-sent events: hello, then one levels event each time (permission read)."
+      parameters:
+        - name: rate
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 30, default: 25}
+        - name: kinds
+          in: query
+          schema: {type: string}
+        - name: ids
+          in: query
+          schema: {type: string}
+      responses:
+        "200":
+          description: "The stream."
+          content:
+            text/event-stream: {schema: {type: string}}
+  /api/mux-status:
+    get:
+      operationId: getMuxStatus
+      summary: "Stations, chains, outputs, services and computer (permission read)."
+      responses:
+        "200": {description: "origin, measured_at, stations, chains, outputs, services, host."}
+  /api/reception:
+    get:
+      operationId: getReception
+      summary: "EDI reception (permission read)."
+      responses:
+        "200": {description: "enabled, link, reading."}
+  /api/reception/switch:
+    post:
+      operationId: switchReception
+      summary: "One switch of the reception (configure or administer)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, value]
+              properties:
+                name: {type: string, enum: [multicast, announce, read_labels, format, send]}
+                value: {type: [boolean, string]}
+                sid: {type: [string, integer]}
+      responses:
+        "200": {description: "The view after the order."}
+  /api/analyzer/calibration:
+    get:
+      operationId: getCalibration
+      summary: "Level calibration profiles of the RF analyzer (permission read)."
+      responses:
+        "200": {description: "calibration_profiles."}
+    post:
+      operationId: calibrate
+      summary: "One step of the level calibration (who tunes the receiver)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: {type: string, enum: [enable, measure_level, measure_frequency, save, discard, select, delete]}
+                enabled: {type: boolean}
+                reference_hz: {type: number}
+                reference_dbm: {type: number}
+                method: {type: string}
+                name: {type: string}
+                antenna: {type: string}
+                attenuator_db: {type: number}
+                span_hz: {type: number}
+                profile: {type: [string, "null"]}
+      responses:
+        "200": {description: "calibration_profiles."}
+  /api/pairing/settings:
+    get:
+      operationId: getPairingSettings
+      summary: "Switches, fingerprint and ports (administrator)."
+      responses:
+        "200": {description: "pairing, discovery, kept, cert_fingerprint, discovery_port, public_port."}
+    post:
+      operationId: setPairing
+      summary: "Switch pairing, discovery or both (administrator)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pairing: {type: boolean}
+                discovery: {type: boolean}
+      responses:
+        "200": {description: "The settings after the order."}
+  /api/pairing/code:
+    post:
+      operationId: makePairingCode
+      summary: "A one time code for the QR (administrator)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                origin: {type: string}
+      responses:
+        "200": {description: "code, expires_at, origin, cert_fingerprint."}
+        "404": {description: "Pairing is off."}
+  /api/pairing/{code}:
+    get:
+      operationId: readPairing
+      summary: "What a code stands for, once; no token."
+      security: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200": {description: "origin, cert_fingerprint."}
+        "404": {description: "Unknown, used or expired."}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
