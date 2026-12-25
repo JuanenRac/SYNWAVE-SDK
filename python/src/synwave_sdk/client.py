@@ -58,7 +58,7 @@ class ApiError(Exception):
 # The channel modes the server accepts for a station; which of them a codec takes is in the report of `stations()`.
 CHANNEL_MODES = ("stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo")
 # The functions of the multiplex editor that can be switched off.
-STATION_SWITCHES = ("edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels")
+STATION_SWITCHES = ("edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels", "network", "sources")
 
 
 def channel_modes(view: object, codec: str) -> list[str]:
@@ -753,6 +753,11 @@ class SynwaveClient:
     def set_station_output(self, running: bool) -> dict:
         """Start or stop the encoders and the multiplexer (ETI and EDI, no RF). Stopping is never refused."""
         return self._stations("POST", "/output", {"running": running})
+
+    def set_stations_network(self, network: dict) -> dict:
+        """ZeroMQ, live changes and further EDI destinations of the multiplex of the stations, whole
+        (`zmq_enabled`, `watch_multiplex`, `destinations`). Software only."""
+        return self._stations("POST", "/network", network)
 
     def order_stations(self, station_ids: list) -> dict:
         return self._stations("POST", "/order", {"ids": station_ids})

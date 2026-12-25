@@ -14,7 +14,7 @@ export * from "./shared.ts";
 export const CHANNEL_MODES = ["stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo"] as const;
 export type ChannelMode = (typeof CHANNEL_MODES)[number];
 /** The functions of the multiplex editor that can be switched off. */
-export const STATION_SWITCHES = ["edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels"] as const;
+export const STATION_SWITCHES = ["edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels", "network", "sources"] as const;
 export type StationSwitch = (typeof STATION_SWITCHES)[number];
 export type Codec = "dab+" | "dab";
 
@@ -617,6 +617,12 @@ export class SynwaveClient {
   /** Start or stop the encoders and the multiplexer (ETI and EDI, no RF). Stopping is never refused. */
   setStationOutput(running: boolean): Promise<unknown> {
     return this.stationsCall("POST", "/output", { running });
+  }
+
+  /** ZeroMQ, live changes and further EDI destinations of the multiplex of the stations, whole
+   * (`zmq_enabled`, `watch_multiplex`, `destinations`). Software only. */
+  setStationsNetwork(network: object): Promise<unknown> {
+    return this.stationsCall("POST", "/network", network);
   }
 
   orderStations(stationIds: number[]): Promise<unknown> {
