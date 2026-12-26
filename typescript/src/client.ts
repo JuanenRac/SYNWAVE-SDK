@@ -549,6 +549,21 @@ export class SynwaveClient {
       { on, ...(minutes === undefined ? {} : { minutes }), ...(station === undefined ? {} : { station }) }, commandId);
   }
 
+  /** The emergency warning: whether it is switched on and the one in force. Simulated; nothing is transmitted. */
+  ews(): Promise<unknown> {
+    return this.data("/ews");
+  }
+
+  /** Launch the emergency warning; `confirm` true only after the person confirmed it. */
+  launchEws(confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/ews", "ews.start", "ews", reason, { confirm }, commandId);
+  }
+
+  /** End the warning in force, with the confirmation of a person. */
+  endEws(confirm: boolean, reason?: string, commandId?: string): Promise<unknown> {
+    return this.command("/ews", "ews.stop", "ews", reason, { confirm }, commandId);
+  }
+
   // The data sources of the RDS texts and the output level timetable: routes of the server, not under /api/v1.
 
   /** The data sources (`sources`, with the state of each), their `revision` and the `types` the server takes. */
@@ -747,6 +762,11 @@ export class SynwaveClient {
   /** Stations, multiplex chains, output files, services and computer at a glance. Read only. */
   muxStatus(): Promise<unknown> {
     return this.machine("GET", "/mux-status", undefined, { timeoutMs: 15_000 });
+  }
+
+  /** What SYNWAVE-BROADCAST says it is generating (simulated or recorded signal). Read only. */
+  broadcast(): Promise<unknown> {
+    return this.machine("GET", "/broadcast");
   }
 
   /** The EDI reception of the computer: `enabled`, `link` and `reading` (null when there is none). */

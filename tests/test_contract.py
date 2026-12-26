@@ -168,6 +168,8 @@ def calls(sdk):
         ("overrideProgramme", lambda: sdk.override_programme({"radiotext": "x"}, 5)),
         ("releaseProgramme", lambda: sdk.release_programme()),
         ("getRds", lambda: sdk.rds()),
+        ("getEws", lambda: sdk.ews()),
+        ("orderEws", lambda: sdk.launch_ews(True)),
         ("setRdsSettings", lambda: sdk.set_rds_settings(0, {})),
         ("setTrafficAnnouncement", lambda: sdk.set_traffic_announcement(True, 5)),
         ("listPrograms", lambda: sdk.programs()),

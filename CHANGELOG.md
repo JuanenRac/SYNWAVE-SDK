@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients read, launch and end the emergency warning (`ews`, `launch_ews`, `end_ews`) and read the status of SYNWAVE-BROADCAST (`broadcast`).
 - Both clients set the general loudness leveller of the stations and the writing of ETI and EDI to files (`POST /api/stations/leveller` and `/files`).
 
 - Screenshots of the README taken again from the current programs.

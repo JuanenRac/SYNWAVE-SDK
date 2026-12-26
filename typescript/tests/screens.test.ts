@@ -53,6 +53,7 @@ test("each screen and pairing call reaches its route of the contract", async (t)
     ["getLevels", () => sdk.levels({ kinds: ["station"], ids: ["station:3"] })],
     ["streamLevels", async () => { for await (const frame of sdk.followLevels({ rate: 30 })) frames.push(frame); }],
     ["getMuxStatus", () => sdk.muxStatus()],
+    ["getBroadcast", () => sdk.broadcast()],
     ["getReception", () => sdk.reception()],
     ["switchReception", () => sdk.switchReception("multicast", false)],
     ["getCalibration", () => sdk.calibration()],

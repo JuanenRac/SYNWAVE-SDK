@@ -58,6 +58,12 @@ paths:
       summary: "Stations, chains, outputs, services and computer (permission read)."
       responses:
         "200": {description: "origin, measured_at, stations, chains, outputs, services, host."}
+  /api/broadcast:
+    get:
+      operationId: getBroadcast
+      summary: "What SYNWAVE-BROADCAST says it is generating (permission read)."
+      responses:
+        "200": {description: "enabled, link, origin, age_ms, mpx, rds_set, uecp, ews."}
   /api/reception:
     get:
       operationId: getReception

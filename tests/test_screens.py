@@ -48,6 +48,7 @@ class ScreensTest(unittest.TestCase):
             ("getLevels", lambda: sdk.levels(["station"], ["station:3"])),
             ("streamLevels", lambda: list(sdk.follow_levels(30, ["mpx"]))),
             ("getMuxStatus", sdk.mux_status),
+            ("getBroadcast", sdk.broadcast),
             ("getReception", sdk.reception),
             ("switchReception", lambda: sdk.switch_reception("send", True, 4660)),
             ("getCalibration", sdk.calibration),
