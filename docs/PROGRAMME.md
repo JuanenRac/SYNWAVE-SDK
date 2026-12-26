@@ -5,10 +5,13 @@
 | `programme`, `timetable`, `preview_programme`, `rds` | `programme`, `timetable`, `previewProgramme`, `rds` | read |
 | `set_timetable`, `set_rds_settings`, `set_rds2` | `setTimetable`, `setRdsSettings`, `setRds2` | configure |
 | `override_programme`, `release_programme`, `set_traffic_announcement` | `overrideProgramme`, `releaseProgramme`, `setTrafficAnnouncement` | programme |
-
 | `rds_sources`, `power_timetable` | `rdsSources`, `powerTimetable` | read |
+| `grid`, `preview_grid`, `import_grid` | `grid`, `previewGrid`, `importGrid` | read |
+| `set_grid` | `setGrid` | configure |
 | `set_rds_sources`, `test_rds_source`, `set_power_timetable` | `setRdsSources`, `testRdsSource`, `setPowerTimetable` | configure |
 | `set_power_limit` | `setPowerLimit` | level_ceiling |
+
+The single programme grid brings programme, RDS preset and timed texts, announcements and output level into one weekly calendar with holidays and dated events. It is off until `enabled`, keeps the earlier timetables and is simulation only; `import_grid` / `importGrid` proposes one from them without saving it.
 
 The data sources of the RDS texts are switched off until the RDS settings switch them on, and the output level timetable is off until `enabled`. The timetable only lowers the level and, like the rest of the server, commands no transmitter: its answer says `simulated`. A change of level is announced with the event `POWER_LEVEL_CHANGED`, which the event followers deliver like any other. The profile of the RDS editor of a person is the preference `rds_profile` (`write_preferences` / `writePreferences`), and every other setting of the editor travels in `set_rds_settings` / `setRdsSettings`.
 
