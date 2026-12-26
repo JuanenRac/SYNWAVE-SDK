@@ -13,6 +13,12 @@ export * from "./shared.ts";
 /** The channel modes the server accepts for a station; which of them a codec takes is in the report of `stations()`. */
 export const CHANNEL_MODES = ["stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo"] as const;
 export type ChannelMode = (typeof CHANNEL_MODES)[number];
+
+/** The profiles of the RDS editor, the value of the preference `rds_profile`. A profile only chooses what a client shows:
+ * `rds2` shows what `complete` does and the RDS2 part, the other four hide it. It grants nothing and switches nothing on;
+ * a server that does not take `rds2` refuses that preference, and the client keeps the choice for its session. */
+export const RDS_PROFILES = ["basic", "intermediate", "advanced", "complete", "rds2"] as const;
+export type RdsProfile = (typeof RDS_PROFILES)[number];
 /** The functions of the multiplex editor that can be switched off. */
 export const STATION_SWITCHES = ["edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels", "network", "sources"] as const;
 export type StationSwitch = (typeof STATION_SWITCHES)[number];

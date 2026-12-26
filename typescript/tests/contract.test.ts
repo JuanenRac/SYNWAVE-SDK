@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { SynwaveClient } from "../src/client.ts";
+import { RDS_PROFILES, SynwaveClient } from "../src/client.ts";
 
 const SIBLINGS = join(import.meta.dirname, "..", "..", "..");
 // CI checks out the current main of both and names the folders; on a computer they are the sibling repositories.
@@ -342,4 +342,8 @@ test("only the fault call reaches the simulator and no call a transmit route", a
   assert.deepEqual(done.filter(([, request]) => request.path.includes("/sim/")).map(([expected]) => expected), ["setSimulatorFault"]);
   const paths = new Set(done.map(([, request]) => request.path));
   assert.deepEqual([...paths].filter((p) => p.toLowerCase().includes("transmit") && !p.includes("/transmitter")), []);
+});
+
+test("the RDS editor has five profiles, rds2 the last", () => {
+  assert.deepEqual([...RDS_PROFILES], ["basic", "intermediate", "advanced", "complete", "rds2"]);
 });

@@ -57,6 +57,10 @@ class ApiError(Exception):
 
 # The channel modes the server accepts for a station; which of them a codec takes is in the report of `stations()`.
 CHANNEL_MODES = ("stereo", "mono", "joint_stereo", "dual_mono", "parametric_stereo")
+# The profiles of the RDS editor, the value of the preference `rds_profile`. A profile only chooses what a client shows: `rds2`
+# shows what `complete` does and the RDS2 part, the other four hide it. It grants nothing and switches nothing on; a server
+# that does not take `rds2` refuses that preference, and the client keeps the choice for its session.
+RDS_PROFILES = ("basic", "intermediate", "advanced", "complete", "rds2")
 # The functions of the multiplex editor that can be switched off.
 STATION_SWITCHES = ("edit", "ensemble", "order", "setups", "output", "preview", "listen", "monitor", "levels", "network", "sources")
 
