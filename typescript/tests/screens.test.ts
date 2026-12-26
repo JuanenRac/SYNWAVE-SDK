@@ -82,3 +82,13 @@ test("each screen and pairing call reaches its route of the contract", async (t)
     {},
   ]);
 });
+
+test("the RDS2 plan goes with the other settings and their revision", async (t) => {
+  const sent: unknown[] = [];
+  t.mock.method(globalThis, "fetch", async (_input: string, init: RequestInit) => {
+    if (typeof init.body === "string") sent.push(JSON.parse(init.body).parameters);
+    return new Response(JSON.stringify({ data: { revision: 4, settings: { pi: "1234" } } }));
+  });
+  await new SynwaveClient("http://127.0.0.1:8470", "t").setRds2(true, [2, 0, 0]);
+  assert.deepEqual(sent, [{ base_revision: 4, settings: { pi: "1234", rds2: { on: true, levels_khz: [2, 0, 0] } } }]);
+});

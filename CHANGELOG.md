@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients set the plan of the additional carriers of RDS2 (`set_rds2` / `setRds2`), shown back by `rds`. Simulation only; needs a SYNWAVE-SERVER that has it.
+
 - Both clients read, launch and end the emergency warning (`ews`, `launch_ews`, `end_ews`) and read the status of SYNWAVE-BROADCAST (`broadcast`).
 - Both clients set the general loudness leveller of the stations and the writing of ETI and EDI to files (`POST /api/stations/leveller` and `/files`).
 

@@ -542,6 +542,16 @@ export class SynwaveClient {
     return this.command("/rds/settings", "rds.settings", "rds", reason, { base_revision: baseRevision, settings }, commandId);
   }
 
+  /**
+   * Set the plan of the additional carriers of RDS2: `levelsKhz` holds three levels, 0 leaves a carrier out.
+   * Simulation only: the server keeps and shows the plan (`rds2` of `rds()`) and sends it nowhere. The other RDS
+   * settings are sent back as they are; STALE_REVISION when they changed in between. Needs a server with `rds2`.
+   */
+  async setRds2(on: boolean, levelsKhz: [number, number, number], reason?: string, commandId?: string): Promise<unknown> {
+    const now = (await this.rds()) as { revision: number; settings: object };
+    return this.setRdsSettings(now.revision, { ...now.settings, rds2: { on, levels_khz: levelsKhz } }, reason, commandId);
+  }
+
   /** Switch a traffic announcement on (for `minutes`) or off, of the own station or of the one whose PI is `station`. */
   setTrafficAnnouncement(on: boolean, options: { minutes?: number; station?: string; reason?: string; commandId?: string } = {}): Promise<unknown> {
     const { minutes, station, reason, commandId } = options;

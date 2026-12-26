@@ -241,6 +241,16 @@ class ProgrammeAndRdsTest(Base):
                              ("POST", "/api/v1/" + path, action, target, parameters))
 
 
+class Rds2Test(Base):
+    def test_the_plan_goes_with_the_other_settings_and_their_revision(self):
+        ANSWERS["/api/v1/rds"] = (200, json.dumps({"data": {"revision": 4, "settings": {"pi": "1234"}}}).encode())
+        self.client.set_rds2(True, (2.0, 0, 0))
+        method, path, body = self.sent()
+        self.assertEqual((method, path, body["action"]), ("POST", "/api/v1/rds/settings", "rds.settings"))
+        self.assertEqual(body["parameters"], {"base_revision": 4, "settings": {
+            "pi": "1234", "rds2": {"on": True, "levels_khz": [2.0, 0, 0]}}})
+
+
 class RefusalsTest(Base):
     def refused(self, status, data):
         ANSWERS["/api/health"] = (status, data)
