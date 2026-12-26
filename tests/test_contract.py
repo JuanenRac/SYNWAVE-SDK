@@ -112,6 +112,8 @@ def calls(sdk):
         ("getTelemetry", lambda: sdk.telemetry()),
         ("getLevelCeiling", lambda: sdk.level_ceiling()),
         ("setLevelCeiling", lambda: sdk.set_level_ceiling(10.0, confirm=True)),
+        ("getEquipment", lambda: sdk.equipment()),
+        ("setEquipment", lambda: sdk.set_equipment(0, {"purpose": "FM"}, "test", confirm=True)),
         ("listAlarms", lambda: sdk.alarms()),
         ("getFmTelemetry", lambda: sdk.fm_telemetry()),
         ("getDabTelemetry", lambda: sdk.dab_telemetry()),
