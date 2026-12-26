@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.7] - Clients for the clock, the equipment profile and the new routes
+
 - Both clients list the profiles of the RDS editor (`RDS_PROFILES`), with the new `rds2`: what `complete` shows and the RDS2 part. It is a view only; a server that does not take it refuses that preference.
 - Both clients read the clock of the unit (`clock`): the time reference and the used tuning range of the OCXO with the date it is expected to run out. Simulation only; needs a SYNWAVE-SERVER that has the route.
 - Shared lists synced with SYNWAVE-CORE: the administrator has the permission `programme` from the factory.
