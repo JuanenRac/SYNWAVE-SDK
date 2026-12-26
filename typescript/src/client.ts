@@ -664,6 +664,57 @@ export class SynwaveClient {
     return this.machine("POST", "/grid", { base_revision: baseRevision, grid });
   }
 
+  // Continuity, the continuous recorder and the black box: routes of the server, not under /api/v1. All off as shipped;
+  // none of these calls arms, activates or mutes a transmitter. The files themselves are downloaded from the server.
+
+  /** The offers after a mains cut and as reserve; an offer is taken only with the arm and activate orders. */
+  continuity(): Promise<unknown> {
+    return this.machine("GET", "/continuity");
+  }
+
+  /** The state of the recorder: `enabled`, `link`, sizes and errors. */
+  recorder(): Promise<unknown> {
+    return this.machine("GET", "/recorder");
+  }
+
+  /** Up to 200 recorded pieces (`items`, `next_from_ms`). */
+  recordings(span: { fromMs?: number; toMs?: number; stream?: "audio" | "eti" | "edi" } = {}): Promise<unknown> {
+    const query = new URLSearchParams();
+    if (span.fromMs !== undefined) query.set("from_ms", String(span.fromMs));
+    if (span.toMs !== undefined) query.set("to_ms", String(span.toMs));
+    if (span.stream !== undefined) query.set("stream", span.stream);
+    const text = query.toString();
+    return this.machine("GET", "/recorder/list" + (text === "" ? "" : "?" + text));
+  }
+
+  recorderMarks(span: { fromMs?: number; toMs?: number } = {}): Promise<unknown> {
+    const query = new URLSearchParams();
+    if (span.fromMs !== undefined) query.set("from_ms", String(span.fromMs));
+    if (span.toMs !== undefined) query.set("to_ms", String(span.toMs));
+    const text = query.toString();
+    return this.machine("GET", "/recorder/marks" + (text === "" ? "" : "?" + text));
+  }
+
+  /** Set a mark (1 to 80 characters), now unless `tMs` is given; permission `acknowledge`. */
+  markRecording(text: string, tMs?: number): Promise<unknown> {
+    return this.machine("POST", "/recorder/mark", { text, ...(tMs === undefined ? {} : { t_ms: tMs }) });
+  }
+
+  /** Export a span to a folder of the recorder. Pass `confirm` true only after the person confirmed it. */
+  exportRecording(name: string, confirm = false, span: { fromMs?: number; toMs?: number; stream?: "audio" | "eti" | "edi" } = {}): Promise<unknown> {
+    return this.machine("POST", "/recorder/export", { name, confirm, from_ms: span.fromMs, to_ms: span.toMs, stream: span.stream });
+  }
+
+  /** The captures of the black box, newest first, and what the supervisor says of it. */
+  blackbox(): Promise<unknown> {
+    return this.machine("GET", "/blackbox");
+  }
+
+  /** Mark a capture so that it is not removed to make room, or let it go; permission `acknowledge`. */
+  keepCapture(captureId: string, keep = true): Promise<unknown> {
+    return this.machine("POST", `/blackbox/${encodeURIComponent(captureId)}/keep`, { keep });
+  }
+
   // The DAB+ streaming stations and their multiplex: routes of the server, not under /api/v1. Software with real audio on the
   // computer of the server; none of these calls reaches a transmitter. Changing needs `configure` or `administer`.
 

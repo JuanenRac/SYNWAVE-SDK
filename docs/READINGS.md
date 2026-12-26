@@ -27,3 +27,7 @@ A change is applied whole or not at all; the `ApiError` says why in `details["er
 `equipment()` / `equipment()` reads what the unit is for (`purpose`: `FM`, `DAB` or `FM_DAB`), its `power_model`, and the `features`, `outputs` and `setting_groups` to show. Until the factory fixes a profile every function is available, and a server without this route has every function too.
 
 `set_equipment(base_revision, profile, reason, confirm=True)` / `setEquipment(baseRevision, profile, reason, true)` is an operation of the factory, apart from the normal users: the server refuses it unless its factory switch is on and the token of its security file holds the permission `factory`. They need a SYNWAVE-SERVER that has the routes. Simulation only.
+
+## Continuity, recorder and black box
+
+`continuity`, `recorder`, `recordings`, `recorder_marks` / `recorderMarks`, `mark_recording` / `markRecording`, `export_recording` / `exportRecording`, `blackbox` and `keep_capture` / `keepCapture` call the routes of the server of the same names. All are off as shipped, none arms or activates a transmitter, and the recorded files are downloaded from the server itself.

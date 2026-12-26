@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients read continuity, the recorder and the black box, set a mark, export a span and keep a capture (`continuity`, `recorder`, `recordings`, `recorder_marks` / `recorderMarks`, `mark_recording` / `markRecording`, `export_recording` / `exportRecording`, `blackbox`, `keep_capture` / `keepCapture`). All off as shipped on the server.
+
 ## [0.0.7] - Clients for the clock, the equipment profile and the new routes
 
 - Both clients list the profiles of the RDS editor (`RDS_PROFILES`), with the new `rds2`: what `complete` shows and the RDS2 part. It is a view only; a server that does not take it refuses that preference.
