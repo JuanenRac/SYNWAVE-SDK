@@ -233,6 +233,22 @@ export class SynwaveClient {
     return this.command("/transmitter/level-ceiling", "ceiling.set", "transmitter", reason, { level_dbm: levelDbm, confirm }, commandId);
   }
 
+  /**
+   * What the unit is for, its power model and the `features`, `outputs` and `setting_groups` to show. A server without
+   * this route has every function.
+   */
+  equipment(): Promise<unknown> {
+    return this.data("/equipment");
+  }
+
+  /**
+   * Factory operation: fix the equipment profile, or go back to the default with null. It needs the factory switch of the
+   * server, the permission `factory`, a token of its security file, `confirm` true and the RF off.
+   */
+  setEquipment(baseRevision: number, profile: Record<string, unknown> | null, reason: string, confirm = false, commandId?: string): Promise<unknown> {
+    return this.command("/equipment", "equipment.set", "equipment", reason, { base_revision: baseRevision, profile, confirm }, commandId);
+  }
+
   telemetry(): Promise<unknown> {
     return this.data("/telemetry");
   }

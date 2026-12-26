@@ -202,6 +202,7 @@ class Permission(StrEnum):
     ARM = "arm"
     TRANSMIT = "transmit"
     LEVEL_CEILING = "level_ceiling"
+    FACTORY = "factory"
 
 
 class Outcome(StrEnum):
@@ -354,4 +355,5 @@ DEFAULT_PERMISSIONS: dict[Permission, tuple[Role, ...]] = {
     Permission.ARM: (Role.OPERATOR,),
     Permission.TRANSMIT: (Role.OPERATOR,),
     Permission.LEVEL_CEILING: (Role.ADMINISTRATOR,),
+    Permission.FACTORY: (),
 }

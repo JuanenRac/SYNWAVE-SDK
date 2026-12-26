@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients read the equipment profile of the unit (`equipment`: what it is for, its power model and the functions to show) and, as a factory operation, fix it (`set_equipment` / `setEquipment`). They need a SYNWAVE-SERVER that has the routes.
 - Both clients set the plan of the additional carriers of RDS2 (`set_rds2` / `setRds2`), shown back by `rds`. Simulation only; needs a SYNWAVE-SERVER that has it.
 
 - Both clients read, launch and end the emergency warning (`ews`, `launch_ews`, `end_ews`) and read the status of SYNWAVE-BROADCAST (`broadcast`).
