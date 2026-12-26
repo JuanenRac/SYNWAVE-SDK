@@ -695,6 +695,19 @@ class SynwaveClient:
             parameters["station"] = station
         return self._command("/rds/traffic", "rds.traffic", "rds", reason, parameters, command_id)
 
+    def ews(self) -> dict:
+        """The emergency warning: whether it is switched on and the one in force. Simulated; nothing is transmitted."""
+        return self._data("/ews")
+
+    def launch_ews(self, confirm: bool, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Launch the emergency warning. The order of a person: pass `confirm` True only after they confirmed it.
+        Refused while the warning is switched off on the server."""
+        return self._command("/ews", "ews.start", "ews", reason, {"confirm": confirm}, command_id)
+
+    def end_ews(self, confirm: bool, reason: str | None = None, command_id: str | None = None) -> dict:
+        """End the warning in force, with the confirmation of a person."""
+        return self._command("/ews", "ews.stop", "ews", reason, {"confirm": confirm}, command_id)
+
     # The data sources of the RDS texts and the output level timetable: routes of the server, not under /api/v1.
 
     def rds_sources(self) -> dict:
@@ -855,6 +868,10 @@ class SynwaveClient:
     def mux_status(self) -> dict:
         """Stations, multiplex chains, output files, services and computer at a glance. Read only."""
         return self._machine("GET", "/mux-status", timeout=max(self.timeout, 15.0))
+
+    def broadcast(self) -> dict:
+        """What SYNWAVE-BROADCAST says it is generating (simulated or recorded signal). Read only."""
+        return self._machine("GET", "/broadcast")
 
     def reception(self) -> dict:
         """The EDI reception of the computer: `enabled`, `link` and `reading` (None when there is none)."""
