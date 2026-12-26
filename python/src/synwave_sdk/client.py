@@ -685,6 +685,14 @@ class SynwaveClient:
         return self._command("/rds/settings", "rds.settings", "rds", reason,
                              {"base_revision": base_revision, "settings": settings}, command_id)
 
+    def set_rds2(self, on: bool, levels_khz: list, reason: str | None = None, command_id: str | None = None) -> dict:
+        """Set the plan of the additional carriers of RDS2: `levels_khz` holds three levels, 0 leaves a carrier out.
+        Simulation only: the server keeps and shows the plan (`rds()["rds2"]`) and sends it nowhere. The other RDS
+        settings are sent back as they are; STALE_REVISION when they changed in between. Needs a server with `rds2`."""
+        now = self.rds()
+        settings = {**now["settings"], "rds2": {"on": on, "levels_khz": list(levels_khz)}}
+        return self.set_rds_settings(now["revision"], settings, reason, command_id)
+
     def set_traffic_announcement(self, on: bool, minutes: int | None = None, station: str | None = None,
                                  reason: str | None = None, command_id: str | None = None) -> dict:
         """Switch a traffic announcement on (for `minutes`) or off, of the own station or of the one whose PI is `station`."""
