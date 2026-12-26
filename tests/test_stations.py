@@ -219,6 +219,8 @@ class StationServerTest(unittest.TestCase):
         sdk.set_station_output(False)
         sdk.order_stations([])
         sdk.set_stations_network({})
+        sdk.set_stations_leveller("synwave")
+        sdk.set_stations_files({})
         sdk.station_setup("new")
         sdk.preview_station()
         sdk.upload_station_logo(1, b"")

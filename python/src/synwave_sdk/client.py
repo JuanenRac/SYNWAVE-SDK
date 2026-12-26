@@ -766,6 +766,15 @@ class SynwaveClient:
         (`zmq_enabled`, `watch_multiplex`, `destinations`). Software only."""
         return self._stations("POST", "/network", network)
 
+    def set_stations_leveller(self, leveller: str) -> dict:
+        """The general loudness leveller of the stations (`synwave`, `loudnorm` or empty: the settings file); a station may name its own."""
+        return self._stations("POST", "/leveller", {"leveller": leveller})
+
+    def set_stations_files(self, files: dict) -> dict:
+        """Whether ETI and EDI of the multiplex are written to files (`eti`, `edi`); what is not named stays. Off from
+        the factory; switching off is never refused."""
+        return self._stations("POST", "/files", files)
+
     def order_stations(self, station_ids: list) -> dict:
         return self._stations("POST", "/order", {"ids": station_ids})
 

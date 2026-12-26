@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients set the general loudness leveller of the stations and the writing of ETI and EDI to files (`POST /api/stations/leveller` and `/files`).
+
 - Screenshots of the README taken again from the current programs.
 
 - Both clients call the routes of the level meters (one look and the server-sent event stream), the multiplex status, the EDI reception and its switches, the level calibration of the RF analyzer and the pairing by QR with discovery ([SCREENS.md](docs/SCREENS.md)), described in `tools/contracts/screens.openapi.yaml` with a contract test.
