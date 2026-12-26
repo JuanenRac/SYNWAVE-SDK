@@ -63,7 +63,7 @@ paths:
       operationId: getBroadcast
       summary: "What SYNWAVE-BROADCAST says it is generating (permission read)."
       responses:
-        "200": {description: "enabled, link, origin, age_ms, mpx, rds_set, uecp, ews."}
+        "200": {description: "enabled, link, origin, age_ms, mpx, rds_set, uecp, ews, supervision."}
   /api/reception:
     get:
       operationId: getReception

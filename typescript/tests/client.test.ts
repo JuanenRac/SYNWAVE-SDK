@@ -124,6 +124,8 @@ test("acknowledge and clear-fault match the routes", async () => {
     await client.renewHoldover(true);
     const renew = seen.filter((item) => item.method === "POST")[2];
     assert.equal(renew?.path, "/api/v1/clock/holdover/renew");
+    await client.clock();
+    assert.deepEqual([seen.at(-1)?.method, seen.at(-1)?.path], ["GET", "/api/v1/clock"]);
     assert.deepEqual([renew?.body?.action, renew?.body?.target, renew?.body?.parameters], ["holdover.renew", "clock", { confirm: true }]);
     await client.setLevelCeiling(-3);
     const ceiling = seen.filter((item) => item.method === "POST")[3];

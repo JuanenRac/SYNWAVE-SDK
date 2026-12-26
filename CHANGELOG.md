@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients read the clock of the unit (`clock`): the time reference and the used tuning range of the OCXO with the date it is expected to run out. Simulation only; needs a SYNWAVE-SERVER that has the route.
+- Shared lists synced with SYNWAVE-CORE: the administrator has the permission `programme` from the factory.
 - Both clients read, preview, propose and set the single programme grid (`grid`, `preview_grid` / `previewGrid`, `import_grid` / `importGrid`, `set_grid` / `setGrid`). Off as shipped, simulation only; needs a SYNWAVE-SERVER that has it.
 - Both clients read the equipment profile of the unit (`equipment`: what it is for, its power model and the functions to show) and, as a factory operation, fix it (`set_equipment` / `setEquipment`). They need a SYNWAVE-SERVER that has the routes.
 - Both clients set the plan of the additional carriers of RDS2 (`set_rds2` / `setRds2`), shown back by `rds`. Simulation only; needs a SYNWAVE-SERVER that has it.

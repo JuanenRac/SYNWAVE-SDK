@@ -220,6 +220,14 @@ export class SynwaveClient {
     return this.data("/transmitter");
   }
 
+  /**
+   * The time reference and, in `ocxo`, the used share of the tuning range of the oven oscillator and the date it is
+   * expected to run out (each null when it cannot be told). Simulation; needs a SYNWAVE-SERVER that has the route.
+   */
+  clock(): Promise<unknown> {
+    return this.data("/clock");
+  }
+
   /** The stored ceiling of the output level; `level_dbm` is null while none was set. Simulation. */
   levelCeiling(): Promise<unknown> {
     return this.data("/transmitter/level-ceiling");

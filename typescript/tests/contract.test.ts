@@ -112,6 +112,7 @@ function calls(sdk: SynwaveClient): Array<[string, () => Promise<unknown>]> {
     ["getSystem", () => sdk.system()],
     ["getCapabilities", () => sdk.capabilities()],
     ["getTransmitter", () => sdk.transmitter()],
+    ["getClock", () => sdk.clock()],
     ["getLevelCeiling", () => sdk.levelCeiling()],
     ["setLevelCeiling", () => sdk.setLevelCeiling(10, true)],
     ["getEquipment", () => sdk.equipment()],
