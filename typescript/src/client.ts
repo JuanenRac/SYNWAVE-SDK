@@ -610,6 +610,30 @@ export class SynwaveClient {
     return this.machine("POST", "/power/limit", { base_revision: baseRevision, max_level_db: maxLevelDb });
   }
 
+  /** The single programme grid, its `revision`, what is in force and the presets it names and RDS lacks. Simulation. */
+  grid(): Promise<unknown> {
+    return this.machine("GET", "/grid");
+  }
+
+  /** What the grid changes in the next `days` (1 to 31, 7 by default) from `from` (UTC, now by default). */
+  previewGrid(days?: number, from?: string): Promise<unknown> {
+    const query = new URLSearchParams();
+    if (days !== undefined) query.set("days", String(days));
+    if (from !== undefined) query.set("from", from);
+    const text = query.toString();
+    return this.machine("GET", "/grid/preview" + (text === "" ? "" : "?" + text));
+  }
+
+  /** A grid proposed from the earlier timetables, with what it leaves out; nothing is saved. */
+  importGrid(): Promise<unknown> {
+    return this.machine("GET", "/grid/import");
+  }
+
+  /** Replace the whole grid; `configure`. It arms and mutes nothing. */
+  setGrid(baseRevision: number, grid: object): Promise<unknown> {
+    return this.machine("POST", "/grid", { base_revision: baseRevision, grid });
+  }
+
   // The DAB+ streaming stations and their multiplex: routes of the server, not under /api/v1. Software with real audio on the
   // computer of the server; none of these calls reaches a transmitter. Changing needs `configure` or `administer`.
 

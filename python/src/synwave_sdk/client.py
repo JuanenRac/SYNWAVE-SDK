@@ -743,6 +743,23 @@ class SynwaveClient:
         """The licensed limit of the output level (-60 to 0 dB, or None for none); permission `level_ceiling`."""
         return self._machine("POST", "/power/limit", {"base_revision": base_revision, "max_level_db": max_level_db})
 
+    def grid(self) -> dict:
+        """The single programme grid, its `revision`, what is in force and the presets it names and RDS lacks. Simulation."""
+        return self._machine("GET", "/grid")
+
+    def preview_grid(self, days: int | None = None, start: str | None = None) -> dict:
+        """What the grid changes in the next `days` (1 to 31, 7 by default) from `start` (UTC, now by default)."""
+        query = {key: value for key, value in (("days", days), ("from", start)) if value is not None}
+        return self._machine("GET", "/grid/preview" + ("?" + urlencode(query) if query else ""))
+
+    def import_grid(self) -> dict:
+        """A grid proposed from the earlier timetables, with what it leaves out; nothing is saved."""
+        return self._machine("GET", "/grid/import")
+
+    def set_grid(self, base_revision: int, grid: dict) -> dict:
+        """Replace the whole grid; `configure`. It arms and mutes nothing."""
+        return self._machine("POST", "/grid", {"base_revision": base_revision, "grid": grid})
+
     # The DAB+ streaming stations and their multiplex: routes of the server, not under /api/v1. Software with real audio
     # on the computer of the server; none of these calls reaches a transmitter. Changing needs `configure` or `administer`.
 

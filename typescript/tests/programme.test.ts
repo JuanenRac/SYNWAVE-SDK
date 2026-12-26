@@ -52,6 +52,11 @@ test("the calls of the RDS sources and the level timetable send their route and 
   await c.rdsSources();
   await c.setRdsSources(1, []);
   await c.testRdsSource({ id: "a" });
+  await c.grid();
+  await c.importGrid();
+  await c.previewGrid(3);
+  await c.previewGrid();
+  await c.setGrid(1, { enabled: false });
   await c.powerTimetable();
   await c.setPowerTimetable(2, { enabled: false });
   await c.setPowerLimit(3, null);
@@ -59,6 +64,11 @@ test("the calls of the RDS sources and the level timetable send their route and 
     ["GET", "/api/rds/sources", undefined],
     ["POST", "/api/rds/sources", { base_revision: 1, sources: [] }],
     ["POST", "/api/rds/sources/test", { source: { id: "a" } }],
+    ["GET", "/api/grid", undefined],
+    ["GET", "/api/grid/import", undefined],
+    ["GET", "/api/grid/preview", undefined],
+    ["GET", "/api/grid/preview", undefined],
+    ["POST", "/api/grid", { base_revision: 1, grid: { enabled: false } }],
     ["GET", "/api/power/timetable", undefined],
     ["POST", "/api/power/timetable", { base_revision: 2, timetable: { enabled: false } }],
     ["POST", "/api/power/limit", { base_revision: 3, max_level_db: null }],
