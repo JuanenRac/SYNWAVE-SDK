@@ -350,7 +350,7 @@ DEFAULT_PERMISSIONS: dict[Permission, tuple[Role, ...]] = {
     Permission.CLEAR_FAULT: (Role.SERVICE, Role.ADMINISTRATOR),
     Permission.AUDIT: (Role.ADMINISTRATOR, Role.AUDITOR),
     Permission.SIMULATE: (Role.ENGINEER, Role.SERVICE),
-    Permission.PROGRAMME: (Role.OPERATOR, Role.ENGINEER),
+    Permission.PROGRAMME: (Role.OPERATOR, Role.ENGINEER, Role.ADMINISTRATOR),
     Permission.ADMINISTER: (Role.ADMINISTRATOR,),
     Permission.ARM: (Role.OPERATOR,),
     Permission.TRANSMIT: (Role.OPERATOR,),

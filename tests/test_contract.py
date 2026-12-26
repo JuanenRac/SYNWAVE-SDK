@@ -110,6 +110,7 @@ def calls(sdk):
         ("getCapabilities", lambda: sdk.capabilities()),
         ("getTransmitter", lambda: sdk.transmitter()),
         ("getTelemetry", lambda: sdk.telemetry()),
+        ("getClock", lambda: sdk.clock()),
         ("getLevelCeiling", lambda: sdk.level_ceiling()),
         ("setLevelCeiling", lambda: sdk.set_level_ceiling(10.0, confirm=True)),
         ("getEquipment", lambda: sdk.equipment()),

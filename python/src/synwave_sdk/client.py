@@ -176,6 +176,12 @@ class SynwaveClient:
     def transmitter(self) -> dict:
         return self._data("/transmitter")
 
+    def clock(self) -> dict:
+        """The time reference and, in `ocxo`, the used share of the tuning range of the oven oscillator and the date
+        it is expected to run out (each None when it cannot be told). Simulation; needs a SYNWAVE-SERVER that has the
+        route."""
+        return self._data("/clock")
+
     def level_ceiling(self) -> dict:
         """The stored ceiling of the output level; `level_dbm` is None while none was set. Simulation."""
         return self._data("/transmitter/level-ceiling")
