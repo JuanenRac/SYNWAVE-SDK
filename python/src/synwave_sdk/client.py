@@ -775,6 +775,45 @@ class SynwaveClient:
         """Replace the whole grid; `configure`. It arms and mutes nothing."""
         return self._machine("POST", "/grid", {"base_revision": base_revision, "grid": grid})
 
+    # Continuity, the continuous recorder and the black box: routes of the server, not under /api/v1. All off as shipped;
+    # none of these calls arms, activates or mutes a transmitter. The files themselves are downloaded from the server.
+
+    def continuity(self) -> dict:
+        """The offers after a mains cut and as reserve; an offer is taken only with the arm and activate orders."""
+        return self._machine("GET", "/continuity")
+
+    def recorder(self) -> dict:
+        """The state of the recorder: `enabled`, `link`, sizes and errors."""
+        return self._machine("GET", "/recorder")
+
+    def recordings(self, from_ms: int | None = None, to_ms: int | None = None, stream: str | None = None) -> dict:
+        """Up to 200 recorded pieces (`items`, `next_from_ms`); `stream` is audio, eti or edi."""
+        query = {key: value for key, value in (("from_ms", from_ms), ("to_ms", to_ms), ("stream", stream)) if value is not None}
+        return self._machine("GET", "/recorder/list" + ("?" + urlencode(query) if query else ""))
+
+    def recorder_marks(self, from_ms: int | None = None, to_ms: int | None = None) -> dict:
+        query = {key: value for key, value in (("from_ms", from_ms), ("to_ms", to_ms)) if value is not None}
+        return self._machine("GET", "/recorder/marks" + ("?" + urlencode(query) if query else ""))
+
+    def mark_recording(self, text: str, t_ms: int | None = None) -> dict:
+        """Set a mark (1 to 80 characters), now unless `t_ms` is given; permission `acknowledge`."""
+        return self._machine("POST", "/recorder/mark", {"text": text, **({} if t_ms is None else {"t_ms": t_ms})})
+
+    def export_recording(self, name: str, from_ms: int | None = None, to_ms: int | None = None, stream: str | None = None,
+                         confirm: bool = False) -> dict:
+        """Export a span to a folder of the recorder; `configure` or `administer`. Pass `confirm` True only after the
+        person confirmed it."""
+        body = {"name": name, "confirm": confirm, "from_ms": from_ms, "to_ms": to_ms, "stream": stream}
+        return self._machine("POST", "/recorder/export", {key: value for key, value in body.items() if value is not None})
+
+    def blackbox(self) -> dict:
+        """The captures of the black box, newest first, and what the supervisor says of it."""
+        return self._machine("GET", "/blackbox")
+
+    def keep_capture(self, capture_id: str, keep: bool = True) -> dict:
+        """Mark a capture so that it is not removed to make room, or let it go; permission `acknowledge`."""
+        return self._machine("POST", f"/blackbox/{quote(capture_id, safe='')}/keep", {"keep": keep})
+
     # The DAB+ streaming stations and their multiplex: routes of the server, not under /api/v1. Software with real audio
     # on the computer of the server; none of these calls reaches a transmitter. Changing needs `configure` or `administer`.
 
