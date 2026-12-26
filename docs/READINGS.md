@@ -21,3 +21,9 @@ A change is applied whole or not at all; the `ApiError` says why in `details["er
 `set_simulator_fault(fault, active)` / `setSimulatorFault` switches one fault of the simulated subsystem on or off, to try how a client answers to it (`fault` is one of `SimulatorFault` in the contract, for example `fan_failure` or `high_vswr`). It serves only against the simulator: the server offers the route when it is started with `SYNWAVE_SIMULATOR_CONTROL=1` (otherwise `NOT_FOUND`), and it takes the permission `simulate`. No equipment is touched.
 
 `metrics(token)` reads `GET /metrics`, the figures of the server in the text format of Prometheus. The route has its own token: the server keeps its SHA-256 in `SYNWAVE_METRICS_TOKEN_SHA256`, that token opens nothing else, and the token of the client is not sent. Without the variable there is no such route and the call raises `ApiError`.
+
+## Equipment profile
+
+`equipment()` / `equipment()` reads what the unit is for (`purpose`: `FM`, `DAB` or `FM_DAB`), its `power_model`, and the `features`, `outputs` and `setting_groups` to show. Until the factory fixes a profile every function is available, and a server without this route has every function too.
+
+`set_equipment(base_revision, profile, reason, confirm=True)` / `setEquipment(baseRevision, profile, reason, true)` is an operation of the factory, apart from the normal users: the server refuses it unless its factory switch is on and the token of its security file holds the permission `factory`. They need a SYNWAVE-SERVER that has the routes. Simulation only.

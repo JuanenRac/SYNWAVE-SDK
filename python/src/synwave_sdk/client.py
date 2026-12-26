@@ -180,6 +180,11 @@ class SynwaveClient:
         """The stored ceiling of the output level; `level_dbm` is None while none was set. Simulation."""
         return self._data("/transmitter/level-ceiling")
 
+    def equipment(self) -> dict:
+        """What the unit is for, its power model and the `features`, `outputs` and `setting_groups` to show. A server
+        without this route has every function."""
+        return self._data("/equipment")
+
     def telemetry(self) -> dict:
         return self._data("/telemetry")
 
@@ -1037,6 +1042,13 @@ class SynwaveClient:
         `level_ceiling`; raising it, or setting the first one, also `confirm` True after the person confirmed it."""
         return self._command("/transmitter/level-ceiling", "ceiling.set", "transmitter", reason,
                              {"level_dbm": level_dbm, "confirm": confirm}, command_id)
+
+    def set_equipment(self, base_revision: int, profile: dict | None, reason: str, confirm: bool = False,
+                      command_id: str | None = None) -> dict:
+        """Factory operation: fix the equipment profile, or go back to the default with None. It needs the factory switch
+        of the server, the permission `factory`, a token of its security file, `confirm` True and the RF off."""
+        return self._command("/equipment", "equipment.set", "equipment", reason,
+                             {"base_revision": base_revision, "profile": profile, "confirm": confirm}, command_id)
 
     def clear_fault(self, alarm_id: str, reason: str | None = None, command_id: str | None = None) -> dict:
         """Clear a latched fault. The server checks that the role may."""
