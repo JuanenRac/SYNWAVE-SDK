@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Both clients list the profiles of the RDS editor (`RDS_PROFILES`), with the new `rds2`: what `complete` shows and the RDS2 part. It is a view only; a server that does not take it refuses that preference.
 - Both clients read the clock of the unit (`clock`): the time reference and the used tuning range of the OCXO with the date it is expected to run out. Simulation only; needs a SYNWAVE-SERVER that has the route.
 - Shared lists synced with SYNWAVE-CORE: the administrator has the permission `programme` from the factory.
 - Both clients read, preview, propose and set the single programme grid (`grid`, `preview_grid` / `previewGrid`, `import_grid` / `importGrid`, `set_grid` / `setGrid`). Off as shipped, simulation only; needs a SYNWAVE-SERVER that has it.

@@ -308,5 +308,12 @@ class ContractTest(unittest.TestCase):
         self.assertFalse([p for p in paths if "transmit" in p.lower() and "/transmitter" not in p])
 
 
+class RdsProfiles(unittest.TestCase):
+    def test_rds2_is_the_last_of_five(self):
+        from synwave_sdk.client import RDS_PROFILES
+
+        self.assertEqual(RDS_PROFILES, ("basic", "intermediate", "advanced", "complete", "rds2"))
+
+
 if __name__ == "__main__":
     unittest.main()
