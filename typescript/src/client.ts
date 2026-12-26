@@ -640,6 +640,16 @@ export class SynwaveClient {
     return this.stationsCall("POST", "/network", network);
   }
 
+  /** The general loudness leveller of the stations (`synwave`, `loudnorm` or empty: the settings file); a station may name its own. */
+  setStationsLeveller(leveller: "synwave" | "loudnorm" | ""): Promise<unknown> {
+    return this.stationsCall("POST", "/leveller", { leveller });
+  }
+
+  /** Whether ETI and EDI of the multiplex are written to files; what is not named stays. Off from the factory. */
+  setStationsFiles(files: { eti?: boolean; edi?: boolean }): Promise<unknown> {
+    return this.stationsCall("POST", "/files", files);
+  }
+
   orderStations(stationIds: number[]): Promise<unknown> {
     return this.stationsCall("POST", "/order", { ids: stationIds });
   }
