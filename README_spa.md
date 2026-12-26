@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnología | Python 3.11+, TypeScript |
 | Destino | Programas de terceros |
 | Licencia | GPL-3.0-or-later |
-| Pruebas | 180 (`unittest`, `node --test`) |
+| Pruebas | 183 (`unittest`, `node --test`) |
 
 ## 📡 Qué es
 
@@ -64,6 +64,8 @@ Solo usan lo que publica SYNWAVE-SERVER, con los contratos de SYNWAVE-CORE. Prim
 ## 🔧 Qué hay hoy
 
 Un cliente Python y otro TypeScript con token: salud, información, quién eres, lecturas, alarmas y eventos, transacciones de configuración, un seguidor del WebSocket de eventos que se reconecta sin perder eventos, y las órdenes de silenciar la RF, reconocer una alarma y borrar un fallo. Los rechazos del servidor llegan como errores con su código. Ninguna llamada arma ni transmite. Con pruebas. Los dos clientes leen además el estado de una petición de silencio: pedida, confirmada, sin confirmar o desconocida. Cubren además el inicio de sesión, los usuarios, los códigos de un solo uso, las copias de seguridad, las actualizaciones (con sus dos pasos de confirmación) y el panel del servidor. Ambos leen además las instantáneas de FM y DAB y el catálogo de magnitudes, consultan y exportan el histórico de las lecturas, leen, cambian y deshacen los ajustes, listan y cierran sesiones, leen, dan de alta y quitan nodos, leen el analizador de RF a través del servidor (niveles relativos y sin calibrar) y leen los canales de aviso y ponen en cola un aviso de prueba. Las lecturas del servidor son simuladas y van marcadas como tales. Los dos manejan además las fuentes de datos de los textos RDS y el horario del nivel de salida (solo simulación). Ambos manejan además las emisoras DAB+ por streaming del servidor y su múltiplex (software con audio real, sin RF) y dan el límite de la licencia cuando se rechaza un nivel por encima de él ([STATIONS.md](docs/STATIONS.md), en inglés).
+
+Ambos clientes leen y fijan además la parrilla de programación única, leen y, como operación de fábrica, fijan el perfil de equipo, fijan el plan de portadoras RDS2 y lanzan o terminan el aviso de emergencia; todo en simulación, con un SYNWAVE-SERVER que tenga estas rutas.
 
 ## 📸 Capturas de pantalla
 
