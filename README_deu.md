@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technik | Python 3.11+, TypeScript |
 | Ziel | Programme von Drittanbietern |
 | Lizenz | GPL-3.0-or-later |
-| Tests | 180 (`unittest`, `node --test`) |
+| Tests | 183 (`unittest`, `node --test`) |
 
 ## 📡 Worum es geht
 
@@ -64,6 +64,8 @@ Sie nutzen nur, was SYNWAVE-SERVER veröffentlicht, mit den Verträgen aus SYNWA
 ## 🔧 Was heute vorhanden ist
 
 Ein Python- und ein TypeScript-Client mit Token: Zustand, Information, wer man ist, Messwerte, Alarme und Ereignisse, Konfigurationstransaktionen, ein Verfolger des WebSocket der Ereignisse, der sich ohne Ereignisverlust neu verbindet, sowie die Befehle zum Stummschalten der HF, zum Quittieren eines Alarms und zum Löschen einer Störung. Ablehnungen des Servers kommen als Fehler mit ihrem Code an. Kein Aufruf scharfschaltet oder sendet. Mit Tests. Beide Clients lesen außerdem den Zustand einer Stummschaltanforderung: angefordert, bestätigt, unbestätigt oder unbekannt. Sie decken außerdem Anmeldung, Benutzer, Einmalcodes, Sicherungen, Programm-Updates (mit ihren zwei Bestätigungsschritten) und das Server-Panel ab. Beide lesen außerdem die FM- und DAB-Momentaufnahmen und den Katalog der Messgrößen, fragen den Verlauf der Messwerte ab und exportieren ihn, lesen, ändern und setzen die Einstellungen zurück, listen und beenden Sitzungen, lesen, registrieren und entfernen Knoten, lesen den HF-Analysator über den Server (relative, unkalibrierte Pegel) und lesen die Benachrichtigungskanäle und reihen eine Testmeldung ein. Die Messwerte des Servers sind simuliert und so gekennzeichnet. Beide verwalten außerdem die Datenquellen der RDS-Texte und den Zeitplan des Ausgangspegels (nur Simulation). Beide verwalten außerdem die DAB+-Streaming-Sender des Servers und deren Multiplex (Software mit echtem Audio, keine HF) und nennen die lizenzierte Grenze, wenn ein Pegel darüber abgelehnt wird ([STATIONS.md](docs/STATIONS.md), auf Englisch).
+
+Beide Clients lesen und setzen außerdem das gemeinsame Programmraster, lesen das Geräteprofil und legen es als Werksfunktion fest, setzen den Plan der RDS2-Träger und starten oder beenden die Katastrophenwarnung; alles in der Simulation, mit einem SYNWAVE-SERVER, der diese Routen hat.
 
 ## 📸 Bildschirmfotos
 
